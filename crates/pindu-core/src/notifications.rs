@@ -40,7 +40,7 @@ pub enum Kind {
     /// Bluetooth did not turn on or off, or a device did not pair, connect, disconnect or
     /// go when the user asked.
     BluetoothFailed,
-    /// A network could not be joined or forgotten, or Wi-Fi switched on or off.
+    /// A network could not be joined or forgotten, or Wi-Fi did not switch on or off.
     NetworkFailed,
     /// A program holding a block inhibitor kept the machine from suspending, restarting or
     /// powering off.
