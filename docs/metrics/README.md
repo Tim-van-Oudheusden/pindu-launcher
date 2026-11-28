@@ -266,8 +266,9 @@ podman run --rm -v "$PWD:/src:Z" -w /src registry.fedoraproject.org/fedora:45 \
 A record of what reached `main` and who was behind it. Each PR merged in the window (default 7 days) gets one source
 from `scripts/lib/pr-source.jq`, the rule the PR acceptance metric also uses, checked in this order:
 
-- **Hive**: the PR body has a signature line of its own, `— hive: agent=<name> … model=<model> …` or
-  `— omp (Claude Code), model=<model>`, or the PR is authored by the `hive-worker-bee` GitHub App.
+- **Hive**: the PR body has a signature line of its own, `-- hive: agent=<name> … model=<model> …` (PRs merged
+  before 2026-11-20 used an em-dash, `— hive: …`, and local agent runs signed `— omp (Claude Code), model=<model>`),
+  or the PR is authored by the `hive-worker-bee` GitHub App.
 - **Claude Code (CI)**: head branch `claude/*` (`claude.yml`).
 - **Dependabot**: head branch `dependabot/*`.
 - **Other**: anything else, such as the maintainer's own PRs and local agent runs that open a PR under the

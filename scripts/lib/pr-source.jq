@@ -5,9 +5,10 @@
 # `gh pr list --json author,headRefName,body`; without a body only the author and the branch decide.
 #
 # Sources, first match wins:
-#   Hive             the body has a signature line of its own, Hive's "— hive: agent=<a> … model=<m> …"
-#                    or a local agent run's "— omp (Claude Code), model=<m>", or the author is the Hive
-#                    GitHub App, hive-worker-bee (gh pr list names it app/<slug>, the REST API <slug>[bot])
+#   Hive             the body has a signature line of its own, Hive's "-- hive: agent=<a> … model=<m> …"
+#                    (before 2026-11-20 the same line started with an em-dash, "— hive: …", and local agent
+#                    runs signed "— omp (Claude Code), model=<m>"), or the author is the Hive GitHub App,
+#                    hive-worker-bee (gh pr list names it app/<slug>, the REST API <slug>[bot])
 #   Claude Code (CI) head branch claude/* (claude.yml)
 #   Dependabot       head branch dependabot/*
 #   Other            anything else, including local agent runs whose pull requests carry no signature
@@ -18,7 +19,7 @@ def sources: ["Hive", "Claude Code (CI)", "Dependabot", "Other"];
 # The first signature line of the body, or null. It is a line of its own but not always the last.
 def signature:
   (.body // "") | split("\n")
-  | map(rtrimstr("\r") | select(startswith("— hive: ") or test("^— omp \\(Claude Code\\), model="))) | .[0];
+  | map(rtrimstr("\r") | select(startswith("— hive: ") or startswith("-- hive: ") or test("^— omp \\(Claude Code\\), model="))) | .[0];
 
 def source:
   (.headRefName // "") as $branch

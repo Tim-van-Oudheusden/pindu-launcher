@@ -121,6 +121,12 @@ columns_are 'a Hive signature outranks the head branch' 3 'Hive'
 columns_are 'the signature names the agent' 4 'scanner'
 columns_are 'the signature names the model' 5 'claude-sonnet-5'
 
+run "$(list "$(pr 10 branch=fix/10-x "body=Fixes #10$nl$nl-- hive: backend=omp model=anthropic/claude-opus-5-5 effort=high$nl")")"
+columns_are 'a two-hyphen signature makes a maintainer PR Hive' 3 'Hive'
+columns_are 'a two-hyphen signature names the model' 5 'anthropic/claude-opus-5-5'
+run "$(list "$(pr 11 author=app/hive-worker-bee "body=Adds a test.$nl$nl-- hive: agent=scanner backend=claude model=claude-opus-5-5$nl")")"
+columns_are 'a two-hyphen signature names the agent' 4 'scanner'
+
 # The Hive App as gh pr list names it and as the REST API does.
 run "$(list "$(pr 8 branch=claude/issue-8 author=app/hive-worker-bee 'body=No signature.')" \
   "$(pr 9 'author=hive-worker-bee[bot]' body=null)")"

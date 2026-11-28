@@ -110,6 +110,10 @@ source_is 'a Hive signature line anywhere in the body' \
   "$(pr 1 feat/1-x tim true "Fixes #1${nl}— hive: agent=quality backend=claude model=claude-opus-5-5${nl}More text")" Hive
 source_is 'an omp signature with Windows line endings' \
   "$(pr 1 feat/1-x tim true "Fixes #1$cr${nl}— omp (Claude Code), model=claude-opus-5-5$cr")" Hive
+source_is 'a two-hyphen Hive signature line' \
+  "$(pr 1 feat/1-x tim true "Fixes #1${nl}${nl}-- hive: backend=omp model=anthropic/claude-opus-5-5 effort=high")" Hive
+source_is 'a two-hyphen signature quoted inside a line is not one' \
+  "$(pr 1 feat/1-x tim true 'Sign with "-- hive: agent=x" at the end')" Other
 source_is 'a signature quoted inside a line is not one' \
   "$(pr 1 feat/1-x tim true 'Sign with "— hive: agent=x" at the end')" Other
 source_is 'a claude/ branch' "$(pr 1 claude/1-x tim true)" 'Claude Code (CI)'
