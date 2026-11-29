@@ -119,8 +119,9 @@ releases.
 
 ## Releasing
 
-Releases are GitHub Releases cut from a `vX.Y.Z` tag on `main`. [`docs/releasing.md`](docs/releasing.md) is the
-runbook, from the version bump to the published files. A published tag is never moved or reused.
+Releases are GitHub Releases cut from a `vX.Y.Z` tag, on `main` or, while a pre-release soaks, on a `release/X.Y`
+branch. [`docs/releasing.md`](docs/releasing.md) is the runbook, from the version bump to the published files. A
+published tag is never moved or reused.
 
 ## AI-assisted contributions
 
