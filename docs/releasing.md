@@ -95,6 +95,30 @@ reaches its users before the soak ends.
    merge commit `vX.Y.Z`. The final must ship the code that soaked: if anything but that version bump has landed on
    `main` since the pre-release, cut another pre-release instead and soak that.
 
+### Soak on a release branch
+
+`main` moves several times a day, so by the time a soak passes it is rarely still the pre-release's code, and step 4
+then asks for another pre-release. A `release/X.Y` branch keeps the code that soaks still while `main` moves on:
+
+1. **Branch it at rc.1.** Once `vX.Y.0-rc.1` is tagged, push `release/X.Y` from that tag:
+   `git switch -c release/X.Y vX.Y.0-rc.1 && git push origin release/X.Y`.
+2. **Land only soak fixes on it.** A fix for a failed checklist row, or for a bug the soak found, lands on `main`
+   first as usual, then goes to `release/X.Y` in a pull request that cherry-picks it (`git cherry-pick -x`). Features
+   and other changes stay on `main` for the next minor version. CI runs on a pull request whatever its base; the
+   maintainer merges these, as the merge queue only serves `main`.
+3. **Tag on the branch.** The next pre-release and the final are cut with the steps above, except that their pull
+   requests target `release/X.Y` and the tag goes on the branch's merge commit, not on `main`. The Release workflow
+   runs on any `v*` tag, and the final's recipe bump still opens against `main`. Step 4's rule is checked on the
+   branch, not on `main`: the final ships the code that soaked when only its version bump has landed on `release/X.Y`
+   since the last pre-release.
+4. **Merge it back.** After the final is published, a pull request merges `release/X.Y` into `main`, so `main` keeps
+   the final's MetaInfo `<release>` and its RPM and Debian changelog entries. Where `main` has already moved to a newer
+   version, keep `main`'s version and take the branch's entries. Patch releases X.Y.1 and later can be cut from the same
+   branch.
+
+A release with one pre-release and no fix to it, or a [fast final release](#fast-final-release), needs no branch: tag
+on `main` as in step 7 of [Cut a release](#cut-a-release).
+
 ## Fast final release
 
 The maintainer may cut a final release straight away, without the pre-release and soak above, when waiting buys
