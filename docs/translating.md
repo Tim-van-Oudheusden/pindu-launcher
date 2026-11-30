@@ -1,8 +1,9 @@
 # Translating
 
-Pindu launcher uses gettext. Translators work on [Weblate](https://weblate.org/); this file says how the repository is
-laid out for it, and which settings the Weblate project needs. Setting up that project is the maintainer's step (#60).
-Until it exists, send a translation as an ordinary pull request (see [Without Weblate](#without-weblate)).
+Pindu launcher uses gettext. Translators work on the
+[Hosted Weblate project](https://hosted.weblate.org/projects/pindu-launcher/), which the maintainer set up in #60; this
+file says how the repository is laid out for it, and which settings the Weblate project uses. To translate without
+Weblate, send a translation as an ordinary pull request (see [Without Weblate](#without-weblate)).
 
 ## The repository side
 
@@ -10,7 +11,7 @@ Until it exists, send a translation as an ordinary pull request (see [Without We
 | --- | --- |
 | `po/pindu-launcher.pot` | The template: every translatable string in the code, Blueprint files, desktop file, MetaInfo and GSettings schema. Committed, so Weblate reads it straight from `main` |
 | `po/*.po` | One translation per language, named by its POSIX language code (`nl.po`, `pt_BR.po`) |
-| `po/LINGUAS` | The languages Meson builds, one code per line. Empty until the first translation lands; a `.po` file that is not listed here is not installed |
+| `po/LINGUAS` | The languages Meson builds, one code per line; a `.po` file that is not listed here is not installed |
 | `po/POTFILES.in` | The files xgettext reads. The `check-potfiles` Meson test fails when a file with translatable strings is missing from it |
 | `po/check-pot.sh` | Run by CI after `meson test`; fails when the committed template's strings differ from the code's. Source locations and the creation date are ignored |
 
@@ -82,13 +83,14 @@ Meson build and checked by CI, and a second generator on Weblate would fight wit
 
 ## Without Weblate
 
-Configure a build folder once (`meson setup _build`), then, for Dutch:
+A language already listed in `po/LINGUAS` has its `.po` file: edit that file. To start a new language, configure a
+build folder once (`meson setup _build`), then, for German:
 
 ```sh
-msginit --locale=nl --input=po/pindu-launcher.pot --output-file=po/nl.po
-echo nl >> po/LINGUAS
+msginit --locale=de --input=po/pindu-launcher.pot --output-file=po/de.po
+echo de >> po/LINGUAS
 ```
 
-Translate `po/nl.po`, check it with `msgfmt --check --output-file=/dev/null po/nl.po`, and try it in a build with
-`LANGUAGE=nl`. When the template has changed since, `meson compile -C _build pindu-launcher-update-po` merges the new
+Translate `po/de.po`, check it with `msgfmt --check --output-file=/dev/null po/de.po`, and try it in a build with
+`LANGUAGE=de`. When the template has changed since, `meson compile -C _build pindu-launcher-update-po` merges the new
 strings into every `.po` file.
