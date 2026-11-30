@@ -1040,7 +1040,10 @@ pub(crate) fn save_to_store(
     if matches!(mode, Mode::Add) && form.is_none() {
         return Err(gettext("Choose a folder and a program first"));
     }
-    let store = Store::open(&default_library_db_path()).map_err(|error| error.to_string())?;
+    let store = Store::open(&default_library_db_path()).map_err(|error| {
+        glib::g_warning!("pindu", "Could not save a game: {error}");
+        error.to_string()
+    })?;
     let art = art
         .into_iter()
         .map(|(layout, change)| {
@@ -1068,7 +1071,18 @@ pub(crate) fn save_to_store(
         &defaults,
         session_service::now(),
     )
-    .map_err(|error| error.to_string())
+    .map_err(|error| {
+        if is_failure(&error) {
+            glib::g_warning!("pindu", "Could not save a game: {error}");
+        }
+        error.to_string()
+    })
+}
+
+/// Whether a save failed on the system's side (the store or a file), which goes to the
+/// journal as well as the toast; a form the user can correct is left to the toast alone.
+fn is_failure(error: &manual::ManualError) -> bool {
+    matches!(error, manual::ManualError::Store(_) | manual::ManualError::Io(_))
 }
 
 /// The game the editor loads, or the error to show when it was removed after the dialog
@@ -1092,5 +1106,18 @@ mod tests {
     #[test]
     fn a_stored_game_loads() {
         assert_eq!(require_game(Some(7)), Ok(7));
+    }
+
+    #[test]
+    fn a_store_or_file_failure_is_logged() {
+        assert!(is_failure(&manual::ManualError::Store("locked".to_owned())));
+        assert!(is_failure(&manual::ManualError::Io("read-only".to_owned())));
+    }
+
+    #[test]
+    fn a_form_the_user_can_correct_is_not_logged() {
+        assert!(!is_failure(&manual::ManualError::NoTitle));
+        assert!(!is_failure(&manual::ManualError::NoExecutable));
+        assert!(!is_failure(&manual::ManualError::Arguments("quote".to_owned())));
     }
 }
