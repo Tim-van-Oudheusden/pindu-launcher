@@ -1082,7 +1082,10 @@ pub(crate) fn save_to_store(
 /// Whether a save failed on the system's side (the store or a file), which goes to the
 /// journal as well as the toast; a form the user can correct is left to the toast alone.
 fn is_failure(error: &manual::ManualError) -> bool {
-    matches!(error, manual::ManualError::Store(_) | manual::ManualError::Io(_))
+    matches!(
+        error,
+        manual::ManualError::Store(_) | manual::ManualError::Io(_)
+    )
 }
 
 /// The game the editor loads, or the error to show when it was removed after the dialog
@@ -1118,6 +1121,8 @@ mod tests {
     fn a_form_the_user_can_correct_is_not_logged() {
         assert!(!is_failure(&manual::ManualError::NoTitle));
         assert!(!is_failure(&manual::ManualError::NoExecutable));
-        assert!(!is_failure(&manual::ManualError::Arguments("quote".to_owned())));
+        assert!(!is_failure(&manual::ManualError::Arguments(
+            "quote".to_owned()
+        )));
     }
 }
