@@ -1003,8 +1003,9 @@ own with no network that sees only the Bottles folders.
 
 | Document | Covers |
 | --- | --- |
-| [`docs/Adwaita Game Library — Main Spec.pdf`](docs/) | The product spec: scope, design and the issue plan |
+| [`docs/Adwaita Game Library — Main Spec.pdf`](docs/) | The product spec: scope, design and the issue plan, as exported; the spec amendments below win where they differ |
 | [`docs/Research — *.pdf`](docs/) | Research behind the spec: Cartridges, Heroic, Faugus, OpenGamepadUI, Flatpak and Flathub, the GNOME platform |
+| [`docs/spec-amendments.md`](docs/spec-amendments.md) | What has changed since the spec PDF was exported: the revised non-goals, gamescope and handhelds, releases, and the spec's backlog mapped to issues |
 | [`docs/product-analysis.md`](docs/product-analysis.md) | The product and feature analysis behind milestones M6 to M10: workstreams, milestones and the decisions taken |
 | [`docs/game-identity.md`](docs/game-identity.md) | Game identity: grouping one game's copies across sources, with a preferred copy |
 | [`docs/library-health.md`](docs/library-health.md) | Library Health: one report on sources, launching, artwork and library data, and the first-run summary |
@@ -1019,12 +1020,16 @@ own with no network that sees only the Bottles folders.
 | [`docs/external-importers.md`](docs/external-importers.md) | External importers: a versioned JSON protocol for sources kept outside the core, adopted on 2026-11-23, and how a helper is installed from Preferences |
 | [`docs/source-claims.md`](docs/source-claims.md) | What the README's Game sources section claims for each source, and the test or check that covers each claim |
 | [`docs/fullscreen-style.md`](docs/fullscreen-style.md) | The fullscreen style contract: design folders, `theme.json`, CSS names |
+| [`docs/fullscreen-menus.md`](docs/fullscreen-menus.md) | Fullscreen mode's menu drawer and Quick Access: how each is arranged and what it holds |
+| [`docs/system-panel.md`](docs/system-panel.md) | The system panel: power, network, Bluetooth, audio output and OS updates from fullscreen mode, and the system service each uses |
+| [`docs/apps.md`](docs/apps.md) | Apps: the list of installed applications, where it shows and what counts as an app |
 | [`docs/releasing.md`](docs/releasing.md) | How to cut a release: versions, notes, the tag and the Release workflow |
 | [`docs/support-policy.md`](docs/support-policy.md) | The support policy: which versions get fixes, how each install type updates, and until when |
 | [`docs/hardware.md`](docs/hardware.md) | The hardware 1.0 is checked on, the flows checked on each, and the matrix of hardware reports |
 | [`docs/ai-ops-runbook.md`](docs/ai-ops-runbook.md) | Watching, pausing and reverting agent work; CI and Release failures; the `main` ruleset |
 | [`docs/translating.md`](docs/translating.md) | How translations are laid out, the Weblate settings, and translating without Weblate |
 | [`docs/agent-tasks/README.md`](docs/agent-tasks/README.md) | How each change traces to its issue: branch, commit, pull request and merge |
+| [`docs/risk-tiers.md`](docs/risk-tiers.md) | The risk tier each pull request gets from the paths it changes, what each tier needs before it merges, and how to change the rules |
 | [`docs/multi-agent.md`](docs/multi-agent.md) | Who works on the repository, how work moves between agents, and how changes merge |
 | [`data/screenshots/CREDITS.md`](data/screenshots/CREDITS.md) | Where the store screenshots' game art comes from, and its licences |
 | [`docs/screenshots/CREDITS.md`](docs/screenshots/CREDITS.md) | Where the README screenshots' game art comes from, and its licences |
