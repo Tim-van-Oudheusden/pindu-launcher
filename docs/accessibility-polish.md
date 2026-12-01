@@ -17,7 +17,9 @@ This page is the workstream's spec as issue #550 asks for it. Where this page an
   Forget already ask before acting in the cases that lose something; the hold is for people who want more. Quick
   Access → Controller → Hold to Confirm, after Swap Confirm and Back.
 - **High contrast and reduced transparency.** A spike runs every shipped fullscreen design with high contrast and
-  with reduced transparency (Broadway or gamescope headless) and files an issue per real defect, in M7.
+  with reduced transparency and files an issue per real defect, in M7. Visual checks run in gamescope headless and are
+  captured with `gamescopectl screenshot`, not Broadway: Broadway can draw a stale frame of a sliding panel and swaps
+  red and blue, so positions and colours there are not what Pindu shows (#622).
 - **Screen reader.** A spike walks every desktop page with Orca, or by inspecting the accessibility tree, notes
   unlabelled controls, wrong roles and focus traps, and files an issue per real defect, in M7.
 - **Navigation repeat and dead zone.** Settings for the navigation repeat delay and rate and for the stick dead zone
@@ -46,6 +48,9 @@ its own focus, so a game, in a gamescope session or on a desktop, receives the c
 | #543 Check the fullscreen designs under high contrast and reduced transparency | Spike: what breaks, per design, and an issue per defect | |
 | #544 Review the desktop window with a screen reader | Spike: what breaks, per page, and an issue per defect | |
 | #545 Add navigation repeat and dead-zone settings | Repeat delay and rate, stick dead zone, for navigation only | |
+| #622 Fit Quick Access's rows inside the panel in the Panorama design | Not planned: the clipped rows were Broadway's drawing; GTK's layout and a gamescope headless run show every row inside the panel | #543 |
+| #623 Show a still Home background under high contrast | Home's animated background stops and shows a plain surface under high contrast, and plays again when it is off | #543 |
+| #624 Darken the scrim behind text on game art under high contrast | Titles and captions over art reach at least 7:1 under high contrast; nothing changes without it | #543 |
 | #625 Name the selection check boxes and expose a tile's selected state | Selection mode's check boxes are named "Select {game}", and selected tiles and rows report themselves selected | #544 |
 | #626 Label the collection name entry in the New and Rename Collection dialogs | The name entry is named "Name" for screen readers, not only by its placeholder | #544 |
 | #627 Name each Play button after its game | Play and Stop on tiles and Jump Back In cards are named "Play {game}" for screen readers | #544 |
