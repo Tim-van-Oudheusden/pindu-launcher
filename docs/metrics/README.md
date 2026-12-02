@@ -20,7 +20,7 @@ opening a pull request.
 | [Documentation](#documentation) | Rustdoc lints and docs on every public item | `cargo doc` in `ci.yml` (`checks`) | Same | `Rust and Meson checks` |
 | [Unit and fixture tests](#unit-and-fixture-tests) | Behaviour of the core, the importers against fixtures, and the UI crate's logic | `cargo test --workspace` in `ci.yml` (`checks`), and the `cargo` Meson suite | Same | `Rust and Meson checks` |
 | [Data files](#data-files) | Desktop file, MetaInfo and GSettings schema are valid | `data` Meson suite | Same | `Rust and Meson checks`; inside both Flatpak builds |
-| [Translations](#translations) | Every file with strings is in `POTFILES.in`; the template matches the code | `po` Meson suite, `po/check-pot.sh` | Same | `Rust and Meson checks` |
+| [Translations](#translations) | Every file with strings is in `POTFILES.in`; the template matches the code; every translation keeps its source's `{placeholders}` | `po` Meson suite, `po/check-pot.sh`; `tests/scripts/test_translations.py` | Same | `Rust and Meson checks`; `Script tests` |
 | [Versions](#versions) | Meson, Cargo, MetaInfo, RPM and DEB name one version | `versions` Meson test (`build-aux/check-version.sh`) | Every PR and push; on a tag against the tag | `Rust and Meson checks`; Release's `Check the tag against the versions` |
 | [Manifest parity](#manifest-parity) | Release manifest grants exactly the development manifest's permissions and modules | `manifests` Meson test (`build-aux/check-manifests.sh`) | Every PR and push | `Rust and Meson checks` |
 | [Tooling tests](#tooling-tests) | The version, manifest and release-notes scripts catch what they are meant to catch | `tooling` Meson suite (`tests/tooling/`) | Every PR and push | `Rust and Meson checks`; inside both Flatpak builds |
@@ -91,10 +91,14 @@ meson test -C _build --suite data
 `check-potfiles` (the `po` suite, `po/check-potfiles.py`) fails when a file with translatable strings is missing from
 `po/POTFILES.in`. `po/check-pot.sh` fails when `po/pindu-launcher.pot` misses a string the code has or keeps one it no
 longer has, ignoring source locations and dates; refresh it with `meson compile -C _build pindu-launcher-pot`.
+`tests/scripts/test_translations.py`, in the `Script tests` job, fails when a translated, non-fuzzy entry in a
+`po/*.po` file drops a `{name}` placeholder of its source string or uses one the source does not have; a plural form
+may leave out `{count}` ([Placeholders](../translating.md#placeholders)).
 
 ```sh
 meson test -C _build --suite po
 po/check-pot.sh _build
+python3 -m unittest discover -s tests/scripts -p test_translations.py
 ```
 
 ## Versions

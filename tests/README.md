@@ -11,7 +11,8 @@ and the `cargo` Meson suite. This tree holds the tests that span the repository:
   than the window. It starts the installed app, so it needs a display and the install, and skips (exit 77) without
   them. It runs under xvfb in both Flatpak builds and, through `build-aux/package-smoke.sh`, on every native package.
 - `scripts/`: Python `unittest` files for the compliance scripts in `scripts/`, which run on the CI runner rather than
-  in the GNOME SDK, so CI's `Script tests` job runs them instead of Meson.
+  in the GNOME SDK, so CI's `Script tests` job runs them instead of Meson. `test_translations.py` is there too: it
+  checks that every translation in `po/*.po` keeps the `{placeholders}` of its source string.
 
 ```sh
 meson test -C _build --suite tooling
