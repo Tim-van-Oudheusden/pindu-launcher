@@ -356,6 +356,27 @@ mod tests {
     }
 
     #[test]
+    fn every_stored_image_type_has_its_own_extension() {
+        for (content_type, extension) in [
+            ("image/png", "png"),
+            ("image/jpeg", "jpg"),
+            ("image/webp", "webp"),
+            ("image/gif", "gif"),
+            ("image/avif", "avif"),
+            ("image/svg+xml", "svg"),
+            ("image/x-icon", "ico"),
+            ("image/vnd.microsoft.icon", "ico"),
+        ] {
+            assert_eq!(
+                image_extension(content_type),
+                Some(extension),
+                "{content_type}"
+            );
+        }
+        assert_eq!(image_extension("image/tiff"), None);
+    }
+
+    #[test]
     fn an_image_without_a_length_is_accepted_and_bounded_while_reading() {
         assert_eq!(accept_answer(200, "image/png", None), Ok("png"));
     }
