@@ -1,5 +1,7 @@
 //! Choosing and placing game artwork.
 
+use std::fmt;
+
 use crate::model::{ArtLayout, ArtOrigin, Artwork};
 
 /// The cover aspect ratio, width over height.
@@ -8,6 +10,68 @@ pub const COVER_RATIO: f32 = 2.0 / 3.0;
 pub const FILL_TOLERANCE: f32 = 0.1;
 /// Share of the box's width an icon takes when it stands in for art.
 pub const ICON_SCALE: f32 = 0.5;
+/// The largest image accepted as art, in bytes.
+pub const MAX_ART_BYTES: usize = 32 * 1024 * 1024;
+
+/// Why a web answer was refused as art.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    /// The server answered with a status other than 200 OK.
+    Status(u32),
+    /// The answer is not an image; holds the content type it gave.
+    NotAnImage(String),
+    /// The answer is larger than [`MAX_ART_BYTES`].
+    TooLarge,
+}
+
+impl fmt::Display for Refusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Status(status) => write!(f, "the server answered {status}"),
+            Self::NotAnImage(content_type) => {
+                write!(f, "the address is not an image ({content_type})")
+            }
+            Self::TooLarge => f.write_str("the image is too large"),
+        }
+    }
+}
+
+/// Whether a web answer can be art, judged from its headers before the body is read:
+/// the status must be 200, the content type an image and the `Content-Length`, when the
+/// server sends one, at most [`MAX_ART_BYTES`]. A missing length is accepted here; the
+/// caller still stops reading once the body passes the cap. Gives the file extension to
+/// store the image under.
+pub fn accept_answer(
+    status: u32,
+    content_type: &str,
+    content_length: Option<u64>,
+) -> Result<&'static str, Refusal> {
+    if status != 200 {
+        return Err(Refusal::Status(status));
+    }
+    let Some(extension) = image_extension(content_type) else {
+        return Err(Refusal::NotAnImage(content_type.to_owned()));
+    };
+    if content_length.is_some_and(|length| length > MAX_ART_BYTES as u64) {
+        return Err(Refusal::TooLarge);
+    }
+    Ok(extension)
+}
+
+/// The file extension, without the dot, for an image content type, or `None` when the
+/// content type is not an image the launcher stores.
+pub fn image_extension(content_type: &str) -> Option<&'static str> {
+    Some(match content_type {
+        "image/png" => "png",
+        "image/jpeg" => "jpg",
+        "image/webp" => "webp",
+        "image/gif" => "gif",
+        "image/avif" => "avif",
+        "image/svg+xml" => "svg",
+        "image/x-icon" | "image/vnd.microsoft.icon" => "ico",
+        _ => return None,
+    })
+}
 
 /// The image to show for a layout: the user's choice, then the source's own art, then
 /// SteamGridDB, then a generated placeholder. `prefer_steamgriddb` puts SteamGridDB before
@@ -260,5 +324,69 @@ mod tests {
         assert!(needs_mipmaps(600.0, 900.0, 200.0, 300.0));
         assert!(!needs_mipmaps(448.0, 448.0, 224.0, 224.0));
         assert!(needs_mipmaps(449.0, 300.0, 224.0, 150.0));
+    }
+
+    #[test]
+    fn an_answer_longer_than_32_mib_is_refused_before_its_body_is_read() {
+        let over = 32 * 1024 * 1024 + 1;
+
+        assert_eq!(
+            accept_answer(200, "image/png", Some(over)),
+            Err(Refusal::TooLarge)
+        );
+        assert_eq!(accept_answer(200, "image/png", Some(over - 1)), Ok("png"));
+    }
+
+    #[test]
+    fn an_answer_that_is_not_an_image_is_refused_before_its_body_is_read() {
+        assert_eq!(
+            accept_answer(200, "application/octet-stream", Some(1024)),
+            Err(Refusal::NotAnImage("application/octet-stream".into()))
+        );
+        assert_eq!(
+            accept_answer(200, "", None),
+            Err(Refusal::NotAnImage(String::new()))
+        );
+    }
+
+    #[test]
+    fn an_image_under_the_cap_is_accepted_with_its_extension() {
+        assert_eq!(accept_answer(200, "image/jpeg", Some(250_000)), Ok("jpg"));
+        assert_eq!(accept_answer(200, "image/webp", Some(1)), Ok("webp"));
+    }
+
+    #[test]
+    fn every_stored_image_type_has_its_own_extension() {
+        for (content_type, extension) in [
+            ("image/png", "png"),
+            ("image/jpeg", "jpg"),
+            ("image/webp", "webp"),
+            ("image/gif", "gif"),
+            ("image/avif", "avif"),
+            ("image/svg+xml", "svg"),
+            ("image/x-icon", "ico"),
+            ("image/vnd.microsoft.icon", "ico"),
+        ] {
+            assert_eq!(
+                image_extension(content_type),
+                Some(extension),
+                "{content_type}"
+            );
+        }
+        assert_eq!(image_extension("image/tiff"), None);
+    }
+
+    #[test]
+    fn an_image_without_a_length_is_accepted_and_bounded_while_reading() {
+        assert_eq!(accept_answer(200, "image/png", None), Ok("png"));
+    }
+
+    #[test]
+    fn an_answer_other_than_200_is_refused_with_its_status() {
+        assert_eq!(
+            accept_answer(404, "image/png", Some(10)),
+            Err(Refusal::Status(404))
+        );
+        assert_eq!(Refusal::Status(404).to_string(), "the server answered 404");
     }
 }
