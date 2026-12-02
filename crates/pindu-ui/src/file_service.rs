@@ -7,14 +7,15 @@ use std::path::{Path, PathBuf};
 
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use pindu_core::art::{self, MAX_ART_BYTES, Refusal};
 use pindu_core::file_picker::{self, Accept, Entry, Place};
 use pindu_core::manual;
 use pindu_core::paths::document_portal_parts;
 use pindu_core::pe::{self, ExeInfo};
 use soup::prelude::*;
 
-/// The largest image accepted as art.
-const MAX_ART_BYTES: usize = 32 * 1024 * 1024;
+/// How much of a fetched image is read at a time.
+const CHUNK: usize = 64 * 1024;
 
 /// An image the user picked, with the file extension to store it under.
 #[derive(Debug, Clone)]
@@ -80,7 +81,8 @@ pub async fn read_image(file: &gio::File) -> Result<PickedImage, String> {
 }
 
 /// Downloads an image from a web address. Only `http` and `https` are fetched, and the
-/// answer must say it is an image.
+/// answer must say it is an image. The headers are checked before the body is read, and
+/// reading stops once the body passes [`MAX_ART_BYTES`].
 pub async fn fetch_image(address: &str) -> Result<PickedImage, String> {
     if address.trim().is_empty() {
         return Err("no address was entered".into());
@@ -93,25 +95,37 @@ pub async fn fetch_image(address: &str) -> Result<PickedImage, String> {
     let session = soup::Session::new();
     session.set_user_agent(concat!("pindu-launcher/", env!("CARGO_PKG_VERSION")));
     let message = soup::Message::from_uri("GET", &uri);
-    let bytes = session
-        .send_and_read_future(&message, glib::Priority::DEFAULT)
+    let input = session
+        .send_future(&message, glib::Priority::DEFAULT)
         .await
         .map_err(|error| error.to_string())?;
-    if message.status() != soup::Status::Ok {
-        return Err(format!("the server answered {}", message.status_code()));
-    }
     let content_type = message
         .response_headers()
         .and_then(|headers| headers.content_type().map(|(kind, _)| kind.to_string()))
         .unwrap_or_default();
-    let Some(extension) = image_extension(&content_type) else {
-        return Err(format!("the address is not an image ({content_type})"));
-    };
-    if bytes.len() > MAX_ART_BYTES {
-        return Err("the image is too large".into());
+    // libsoup gives 0 when the answer has no `Content-Length`.
+    let content_length = message
+        .response_headers()
+        .and_then(|headers| u64::try_from(headers.content_length()).ok())
+        .filter(|length| *length > 0);
+    let extension = art::accept_answer(message.status_code(), &content_type, content_length)
+        .map_err(|refusal| refusal.to_string())?;
+    let mut bytes = Vec::new();
+    loop {
+        let chunk = input
+            .read_bytes_future(CHUNK, glib::Priority::DEFAULT)
+            .await
+            .map_err(|error| error.to_string())?;
+        if chunk.is_empty() {
+            break;
+        }
+        if bytes.len() + chunk.len() > MAX_ART_BYTES {
+            return Err(Refusal::TooLarge.to_string());
+        }
+        bytes.extend_from_slice(&chunk);
     }
     Ok(PickedImage {
-        bytes: bytes.to_vec(),
+        bytes,
         extension: extension.to_owned(),
     })
 }
@@ -178,17 +192,4 @@ pub async fn installed_programs(
     .await
     .ok()
     .flatten()
-}
-
-fn image_extension(content_type: &str) -> Option<&'static str> {
-    Some(match content_type {
-        "image/png" => "png",
-        "image/jpeg" => "jpg",
-        "image/webp" => "webp",
-        "image/gif" => "gif",
-        "image/avif" => "avif",
-        "image/svg+xml" => "svg",
-        "image/x-icon" | "image/vnd.microsoft.icon" => "ico",
-        _ => return None,
-    })
 }
