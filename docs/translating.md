@@ -19,6 +19,21 @@ The template belongs to the repository: whoever changes a translatable string re
 `meson compile -C _build pindu-launcher-pot`, and CI enforces that. Weblate only reads the template and never writes
 it.
 
+## Placeholders
+
+Many strings hold placeholders in braces, such as `Installing {store}…` or `Added {count} games`. The app fills them by
+replacing the placeholder in the translated text, so a translation must keep every placeholder of its source string,
+spelled exactly as in the source and not translated: `{store}`, never `{winkel}`. The order may change. A plural form
+may leave out `{count}`, as Dutch does in the one-item form `Een game toegevoegd`.
+
+CI's `Script tests` job runs `tests/scripts/test_translations.py` on every pull request, Weblate's included, and fails
+when a translated entry drops a placeholder or uses one its source does not have. Untranslated and fuzzy entries are
+skipped. `msgfmt --check` does not catch this, so run the test before sending a translation by hand:
+
+```sh
+python3 -m unittest discover -s tests/scripts -p test_translations.py
+```
+
 ## Weblate settings
 
 These match the [Weblate documentation](https://docs.weblate.org/en/latest/admin/projects.html) as of Weblate 2026.11.
