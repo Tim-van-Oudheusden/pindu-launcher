@@ -116,6 +116,10 @@ source_is 'a two-hyphen signature quoted inside a line is not one' \
   "$(pr 1 feat/1-x tim true 'Sign with "-- hive: agent=x" at the end')" Other
 source_is 'a signature quoted inside a line is not one' \
   "$(pr 1 feat/1-x tim true 'Sign with "— hive: agent=x" at the end')" Other
+source_is 'a plain "-- " sign-off line is not a signature' \
+  "$(pr 1 feat/1-x tim true "Fixes #1${nl}${nl}-- Tim")" Other
+source_is 'an em-dash attribution line is not a signature' \
+  "$(pr 1 feat/1-x tim true "Fixes #1${nl}${nl}— Tim")" Other
 source_is 'a claude/ branch' "$(pr 1 claude/1-x tim true)" 'Claude Code (CI)'
 source_is 'a branch with claude in the middle' "$(pr 1 feat/claude/1-x tim true)" Other
 source_is 'a branch named like claude without the slash' "$(pr 1 claude-1-x tim true)" Other
