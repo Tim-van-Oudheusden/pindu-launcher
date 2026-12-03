@@ -18,7 +18,8 @@ hand-off notes (`session-summary.md`).
 ## Spec and Research
 
 - `docs/Adwaita Game Library — Main Spec.pdf` is the product spec; `docs/Research — *.pdf` hold the evidence behind it.
-  Read them with `pdftotext -layout`. Read the spec section an issue links to before you start it.
+  Read them with `pdftotext -layout`. `docs/Research — *.md` hold the later research behind fullscreen mode's custom
+  CSS, its designs and Quick Access. Read the spec section an issue links to before you start it.
 - GitHub issues #1–#63 match the spec's issue tables, so `#N` in the spec is issue `#N` here.
 - `docs/spec-amendments.md` records what has changed since the PDF was exported: the revised non-goals, emulation's
   status and the backlog mapped to issues. Read it with the spec; where they disagree, the amendments win.
