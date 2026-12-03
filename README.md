@@ -1004,7 +1004,9 @@ own with no network that sees only the Bottles folders.
 | Document | Covers |
 | --- | --- |
 | [`docs/Adwaita Game Library — Main Spec.pdf`](docs/) | The product spec: scope, design and the issue plan, as exported; the spec amendments below win where they differ |
-| [`docs/Research — *.pdf`](docs/) | Research behind the spec: Cartridges, Heroic, Faugus, OpenGamepadUI, Flatpak and Flathub, the GNOME platform |
+| [`docs/Research — *.pdf`](docs/) | Research behind the spec: Cartridges, Heroic, Faugus, OpenGamepadUI, the Xbox game library UI, Flatpak and Flathub, the GNOME platform |
+| [`docs/Research — Custom CSS for fullscreen mode.md`](docs/Research%20%E2%80%94%20Custom%20CSS%20for%20fullscreen%20mode.md) | Research behind custom fullscreen CSS: Bazaar's curated CSS, GTK's CSS providers, keeping it to fullscreen mode, and the Flatpak sandbox |
+| [`docs/Research — Fullscreen designs and quick access menu.md`](docs/Research%20%E2%80%94%20Fullscreen%20designs%20and%20quick%20access%20menu.md) | Research behind the fullscreen designs and Quick Access: the ps5-menu-es-de theme, a console dashboard and Steam's Quick Access Menu |
 | [`docs/spec-amendments.md`](docs/spec-amendments.md) | What has changed since the spec PDF was exported: the revised non-goals, gamescope and handhelds, releases, and the spec's backlog mapped to issues |
 | [`docs/product-analysis.md`](docs/product-analysis.md) | The product and feature analysis behind milestones M6 to M10: workstreams, milestones and the decisions taken |
 | [`docs/game-identity.md`](docs/game-identity.md) | Game identity: grouping one game's copies across sources, with a preferred copy |
