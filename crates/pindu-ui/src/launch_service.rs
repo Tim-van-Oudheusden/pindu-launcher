@@ -58,13 +58,13 @@ pub fn launcher_name(source: Source) -> Option<&'static str> {
 /// the toast says what happened, or why the game could not start. Without a window
 /// (`--launch`, Shell search) nothing is shown, unless the game needs a permission: then
 /// the window opens to explain it, and a notification keeps the explanation for Quick
-/// Access. A game whose saves are being restored does not start either, whatever its
-/// route: a toast says so (see `save_service`). Every launch but one refused for a permission records how it ended (see
-/// `outcome_service`). With `start` keeping a log ("Play with Logs", "Start Safely"), a
-/// game we start keeps its output, and a Windows game Proton's log too, in a new log of
-/// the game (see `log_service`); a safe start runs it without its wrappers, MangoHud,
-/// GameMode or its own environment variables, this once. Any other start of a game whose
-/// session we track keeps the end of its output in a short log.
+/// Access. A game whose saves are being restored does not start either, whatever its route:
+/// a toast says so (see `save_service`). Every launch but one refused for a permission
+/// records how it ended (see `outcome_service`). With `start` keeping a log ("Play with
+/// Logs", "Start Safely"), a game we start keeps its output, and a Windows game Proton's log
+/// too, in a new log of the game (see `log_service`); a safe start runs it without its
+/// wrappers, MangoHud, GameMode or its own environment variables, this once. Any other start
+/// of a game whose session we track keeps the end of its output in a short log.
 pub fn play(
     app: &gtk::Application,
     window: Option<&gtk::Window>,
