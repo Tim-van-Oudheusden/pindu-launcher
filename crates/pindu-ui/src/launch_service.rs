@@ -58,7 +58,8 @@ pub fn launcher_name(source: Source) -> Option<&'static str> {
 /// the toast says what happened, or why the game could not start. Without a window
 /// (`--launch`, Shell search) nothing is shown, unless the game needs a permission: then
 /// the window opens to explain it, and a notification keeps the explanation for Quick
-/// Access. Every launch but one refused for a permission records how it ended (see
+/// Access. A game whose saves are being restored does not start either, whatever its
+/// route: a toast says so (see `save_service`). Every launch but one refused for a permission records how it ended (see
 /// `outcome_service`). With `start` keeping a log ("Play with Logs", "Start Safely"), a
 /// game we start keeps its output, and a Windows game Proton's log too, in a new log of
 /// the game (see `log_service`); a safe start runs it without its wrappers, MangoHud,
@@ -89,6 +90,13 @@ pub fn play(
         if let Some(window) = window.cloned().or_else(|| app.active_window()) {
             explain_permission(&window, &game.title);
         }
+        return;
+    }
+    if save_service::restoring(&game.id) {
+        // Translators: {title} is a game's title.
+        let message = gettext("The saves of “{title}” are being restored: start it once done")
+            .replace("{title}", &game.title);
+        toast(adw::Toast::new(&message));
         return;
     }
     let (app, window) = (app.clone(), window.cloned());
