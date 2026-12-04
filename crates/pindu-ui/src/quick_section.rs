@@ -18,8 +18,8 @@ use gtk::glib;
 use gtk::prelude::*;
 use pindu_core::gamepad::Direction;
 use pindu_core::panels::{
-    QUICK_PILL_COLUMNS, QUICK_TILE_COLUMNS, QuickTile, TileShelf, TileStep, step_arranged_tile,
-    tile_shelves,
+    QUICK_PILL_COLUMNS, QUICK_TILE_COLUMNS, QuickTile, TileShelf, TileStep, shelf_landing,
+    step_arranged_tile, tile_shelves,
 };
 use pindu_core::themes::QuickTiles;
 
@@ -440,8 +440,8 @@ impl PinduQuickSection {
             };
             let last = imp.last.borrow();
             return shelf
-                .and_then(|(_, on)| on.iter().find(|tile| last.contains(tile)).or(on.first()))
-                .and_then(|landing| kinds.iter().position(|tile| tile == landing))
+                .and_then(|(_, on)| shelf_landing(on.as_slice(), last.as_slice()))
+                .and_then(|landing| kinds.iter().position(|&tile| tile == landing))
                 .unwrap_or(0);
         }
         let columns = columns(arrangement) as usize;

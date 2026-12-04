@@ -437,6 +437,14 @@ pub enum ShelfStep<T> {
     Below,
 }
 
+/// Where focus lands on a shelf of `items` coming from another shelf: the item of it in
+/// `last`, the items that last had focus on their shelves, else the shelf's first item.
+/// `None` for an empty shelf.
+pub fn shelf_landing<T: Copy + PartialEq>(items: &[T], last: &[T]) -> Option<T> {
+    let remembered = items.iter().copied().find(|item| last.contains(item));
+    remembered.or_else(|| items.first().copied())
+}
+
 /// Where `direction` moves focus from `at` on `shelves`, top to bottom, as Home's shelves
 /// do: Left and Right along `at`'s shelf, stopping at its ends; Up and Down to the shelf
 /// above or below, landing on the item of it in `last`, the items that last had focus on
@@ -455,10 +463,7 @@ pub fn step_shelves<K, T: Copy + PartialEq>(
         return ShelfStep::To(at);
     };
     let items = &shelves[shelf].1;
-    let land = |(_, items): &(K, Vec<T>)| {
-        let remembered = items.iter().copied().find(|item| last.contains(item));
-        remembered.or_else(|| items.first().copied())
-    };
+    let land = |(_, items): &(K, Vec<T>)| shelf_landing(items, last);
     match direction {
         Direction::Left => ShelfStep::To(items[along.saturating_sub(1)]),
         Direction::Right => ShelfStep::To(items[(along + 1).min(items.len() - 1)]),
@@ -941,10 +946,8 @@ pub fn step_menu_shelves(
         },
         MenuSpot::Dock(index) => match direction {
             Direction::Up => shelves.last().map_or(stay, |(_, cards)| {
-                let remembered = cards.iter().find(|card| last.contains(card));
-                remembered
-                    .or(cards.first())
-                    .map_or(stay, |&card| ShelfStep::To(MenuSpot::Card(card)))
+                shelf_landing(cards, last)
+                    .map_or(stay, |card| ShelfStep::To(MenuSpot::Card(card)))
             }),
             Direction::Down => stay,
             Direction::Left => ShelfStep::To(MenuSpot::Dock(index.saturating_sub(1))),
@@ -1640,6 +1643,15 @@ mod tests {
                 (TileShelf::Library, vec![RefreshLibrary]),
             ]
         );
+    }
+
+    #[test]
+    fn a_shelf_lands_on_the_remembered_item_else_its_first() {
+        assert_eq!(shelf_landing(&[1, 2, 3], &[9, 3]), Some(3));
+        assert_eq!(shelf_landing(&[1, 2, 3], &[9]), Some(1));
+        assert_eq!(shelf_landing(&[1, 2, 3], &[]), Some(1));
+        assert_eq!(shelf_landing::<u8>(&[], &[1]), None);
+        assert_eq!(shelf_landing(&[1, 2, 3], &[3, 2]), Some(2));
     }
 
     #[test]
