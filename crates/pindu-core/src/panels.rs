@@ -946,8 +946,7 @@ pub fn step_menu_shelves(
         },
         MenuSpot::Dock(index) => match direction {
             Direction::Up => shelves.last().map_or(stay, |(_, cards)| {
-                shelf_landing(cards, last)
-                    .map_or(stay, |card| ShelfStep::To(MenuSpot::Card(card)))
+                shelf_landing(cards, last).map_or(stay, |card| ShelfStep::To(MenuSpot::Card(card)))
             }),
             Direction::Down => stay,
             Direction::Left => ShelfStep::To(MenuSpot::Dock(index.saturating_sub(1))),
