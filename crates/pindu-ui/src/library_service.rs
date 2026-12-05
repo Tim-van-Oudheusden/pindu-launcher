@@ -639,7 +639,8 @@ impl LibraryService {
             std::fs::write(&path, text).map_err(|error| error.to_string())
         })
         .await
-        .unwrap_or_else(|_| Err("the export stopped unexpectedly".into()))?;
+        .unwrap_or_else(|_| Err("the export stopped unexpectedly".into()))
+        .inspect_err(|error| glib::g_warning!("pindu", "Could not export the library: {error}"))?;
         let settings = gtk::gio::Settings::new(APP_ID);
         if let Err(error) = gtk::gio::prelude::SettingsExt::set_int64(&settings, "last-backup", now)
         {
@@ -678,8 +679,13 @@ impl LibraryService {
                 "the import stopped unexpectedly".into(),
             ))
         });
-        if imported.is_ok() {
-            self.reload();
+        match &imported {
+            Ok(_) => self.reload(),
+            Err(failure) => {
+                if let Some(error) = logged_failure(failure) {
+                    glib::g_warning!("pindu", "Could not import a backup: {error}");
+                }
+            }
         }
         imported
     }
@@ -789,4 +795,31 @@ pub enum ImportFailure {
     TooNew,
     /// The import failed; the message says why.
     Failed(String),
+}
+
+/// The error of an import that failed on the system's side (the store or a file), which
+/// goes to the journal as well as the toast; a file that is not a backup, or is from a newer
+/// version, is the user's pick and is left to the toast alone.
+fn logged_failure(failure: &ImportFailure) -> Option<&str> {
+    match failure {
+        ImportFailure::Failed(error) => Some(error),
+        ImportFailure::NotABackup | ImportFailure::TooNew => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_import_failing_on_the_store_or_a_file_is_logged() {
+        let failure = ImportFailure::Failed("database is locked".to_owned());
+        assert_eq!(logged_failure(&failure), Some("database is locked"));
+    }
+
+    #[test]
+    fn a_file_the_user_picked_wrongly_is_not_logged() {
+        assert_eq!(logged_failure(&ImportFailure::NotABackup), None);
+        assert_eq!(logged_failure(&ImportFailure::TooNew), None);
+    }
 }
