@@ -36,7 +36,7 @@ impl CategoryId {
     /// The ID of the category `genre`, spelled as the library spells it now.
     pub fn of(genre: &str) -> Self {
         interned(|interned| {
-            let key = genre.to_lowercase();
+            let key = library::genre_key(genre);
             let id = match interned.ids.get(&key) {
                 Some(&id) => {
                     genre.clone_into(&mut interned.names[id]);
@@ -54,7 +54,7 @@ impl CategoryId {
 
     /// The ID of the category `genre` if it has one, without giving it one.
     fn find(genre: &str) -> Option<Self> {
-        interned(|interned| interned.ids.get(&genre.to_lowercase()).copied().map(Self))
+        interned(|interned| interned.ids.get(&library::genre_key(genre)).copied().map(Self))
     }
 
     /// The category's genre, as the library last spelled it.

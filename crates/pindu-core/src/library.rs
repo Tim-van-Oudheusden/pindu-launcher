@@ -669,6 +669,13 @@ pub(crate) fn same_genre(a: &str, b: &str) -> bool {
         .eq(b.chars().flat_map(char::to_lowercase))
 }
 
+/// The key two genre names share exactly when [`same_genre`] says they are the same. Fold
+/// genres with this wherever they are grouped or looked up, so every site agrees with the
+/// genre filter.
+pub(crate) fn genre_key(genre: &str) -> String {
+    genre.chars().flat_map(char::to_lowercase).collect()
+}
+
 /// The genres to filter the library by: each genre of a game in the library once, hidden
 /// games' too, in alphabetical order ignoring case. Spellings that differ only in case are
 /// one genre, named as first seen.
@@ -676,7 +683,7 @@ pub fn genres<'a>(games: impl IntoIterator<Item = &'a Game>) -> Vec<String> {
     let mut genres: Vec<(String, &str)> = Vec::new();
     for game in games.into_iter().filter(|game| game.in_library()) {
         for genre in &game.genres {
-            let key = genre.to_lowercase();
+            let key = genre_key(genre);
             if let Err(index) = genres.binary_search_by(|(other, _)| other.cmp(&key)) {
                 genres.insert(index, (key, genre));
             }
@@ -1536,6 +1543,25 @@ mod tests {
             genres(&[rpg, action, hidden, removed]),
             ["action", "Horror", "Puzzle", "RPG"]
         );
+    }
+
+    #[test]
+    fn the_genre_list_and_the_genre_filter_agree_on_a_word_final_capital_sigma() {
+        let mut upper = game("1", "Upper", None, 0);
+        upper.genres = vec!["ΔΡΑΣΗΣ".to_owned()];
+        let mut lower = game("2", "Lower", None, 0);
+        lower.genres = vec!["δρασης".to_owned()];
+        let games = [upper, lower];
+
+        assert!(same_genre("ΔΡΑΣΗΣ", "δρασης"));
+        assert_eq!(genre_key("ΔΡΑΣΗΣ"), genre_key("δρασης"));
+        let listed = genres(&games);
+        assert_eq!(listed, ["ΔΡΑΣΗΣ"]);
+        let filter = Filters {
+            genre: Some(listed[0].clone()),
+            ..Filters::default()
+        };
+        assert_eq!(shown_with(filter, &games), ["Upper", "Lower"]);
     }
 
     /// The games a fullscreen tab shows with `filters` on, each held by the collections
