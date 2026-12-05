@@ -54,6 +54,11 @@ The [hardware checklist](releasing.md#hardware-checklist) in the release guide, 
 - Game from another launcher
 - Game added by hand
 - System Update
+- Leaving Steam Big Picture
+- Apps
+- Get Games
+- Rollback after a migration
+- Steam's first start
 
 The release's recorded pass stays where the release guide puts it: the "Release X.Y.Z" issue and its
 `hardware-check:passed` label, from one machine of the set. Beside that, the maintainer files a hardware report for
