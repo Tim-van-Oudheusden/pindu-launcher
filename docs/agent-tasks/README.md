@@ -14,7 +14,7 @@ follow the chain either way.
 | Branch | `<type>/<number>-<slug>` off an up-to-date `main` | `feat/233-native-installs` | Convention (`AGENTS.md`) |
 | Commit | One Conventional Commit per issue, `(#<number>)` at the end of the subject | `feat(launch): explain a missing umu-run and hide Flatpak-only settings in native installs (#233)` | Convention (`AGENTS.md`, "Git and Version Management") |
 | Pull request | Title `type(scope): summary (#<number>)`, body starting `Fixes #<number>` | #260 | Convention (`AGENTS.md`); `main` only changes through a pull request (the `main` ruleset) |
-| Merge | Merge commit `Merge pull request #<PR> from Tim-van-Oudheusden/<branch>`, made by the maintainer | `216cd11` | The `main` ruleset allows merge commits only, after the required CI checks pass |
+| Merge | Merge commit `Merge pull request #<PR> from Tim-van-Oudheusden/<branch>`, made by the merge queue (`github-actions[bot]`) for a low- or medium-risk pull request, or by the maintainer ([`risk-tiers.md`](../risk-tiers.md)) | `216cd11` | The `main` ruleset allows merge commits only, after the required CI checks pass |
 | Close | The merge closes the issue through `Fixes #<number>` | #233 closed by #260 | GitHub |
 
 The ruleset guarantees that every change on `main` arrived in a merged pull request with green CI; the issue link in
