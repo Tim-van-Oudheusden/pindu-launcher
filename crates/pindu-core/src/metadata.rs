@@ -228,11 +228,7 @@ pub fn resolve(values: &[MetadataValue]) -> Metadata {
                 if let FieldValue::Genres(genres) = &value.value {
                     for genre in genres {
                         let key = library::genre_key(genre);
-                        if !metadata
-                            .genres
-                            .iter()
-                            .any(|g| library::genre_key(g) == key)
-                        {
+                        if !metadata.genres.iter().any(|g| library::genre_key(g) == key) {
                             metadata.genres.push(genre.clone());
                         }
                     }

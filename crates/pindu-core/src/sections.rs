@@ -54,7 +54,13 @@ impl CategoryId {
 
     /// The ID of the category `genre` if it has one, without giving it one.
     fn find(genre: &str) -> Option<Self> {
-        interned(|interned| interned.ids.get(&library::genre_key(genre)).copied().map(Self))
+        interned(|interned| {
+            interned
+                .ids
+                .get(&library::genre_key(genre))
+                .copied()
+                .map(Self)
+        })
     }
 
     /// The category's genre, as the library last spelled it.

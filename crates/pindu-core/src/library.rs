@@ -664,16 +664,23 @@ impl Filters {
 
 /// Whether two genre names are the same, ignoring case: sources spell them differently.
 pub(crate) fn same_genre(a: &str, b: &str) -> bool {
-    a.chars()
-        .flat_map(char::to_lowercase)
-        .eq(b.chars().flat_map(char::to_lowercase))
+    fold_genre(a).eq(fold_genre(b))
 }
 
 /// The key two genre names share exactly when [`same_genre`] says they are the same. Fold
 /// genres with this wherever they are grouped or looked up, so every site agrees with the
 /// genre filter.
 pub(crate) fn genre_key(genre: &str) -> String {
-    genre.chars().flat_map(char::to_lowercase).collect()
+    fold_genre(genre).collect()
+}
+
+/// A genre name's characters as genres are compared: lowercased one by one, with the
+/// word-final sigma `ς` as `σ`, since a capital `Σ` lowercases to `σ` wherever it stands.
+fn fold_genre(genre: &str) -> impl Iterator<Item = char> {
+    genre
+        .chars()
+        .flat_map(char::to_lowercase)
+        .map(|c| if c == 'ς' { 'σ' } else { c })
 }
 
 /// The genres to filter the library by: each genre of a game in the library once, hidden
