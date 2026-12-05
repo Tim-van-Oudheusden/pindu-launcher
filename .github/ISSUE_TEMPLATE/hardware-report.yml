@@ -99,6 +99,11 @@ body:
         - Game from another launcher: not run
         - Game added by hand: not run
         - System Update: not run
+        - Leaving Steam Big Picture: not run
+        - Apps: not run
+        - Get Games: not run
+        - Rollback after a migration: not run
+        - Steam's first start: not run
     validations:
       required: true
   - type: textarea
