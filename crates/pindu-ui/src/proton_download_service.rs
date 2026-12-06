@@ -63,7 +63,7 @@ impl Install {
 thread_local! {
     static SESSION: soup::Session = {
         let session = soup::Session::new();
-        session.set_user_agent(concat!("pindu-launcher/", env!("CARGO_PKG_VERSION")));
+        session.set_user_agent(crate::config::USER_AGENT);
         session
     };
     /// The running installs by build folder.

@@ -257,7 +257,7 @@ impl SteamGridDb {
     /// A client using the API key `key`.
     pub fn new(key: String) -> Self {
         let session = soup::Session::new();
-        session.set_user_agent(concat!("pindu-launcher/", env!("CARGO_PKG_VERSION")));
+        session.set_user_agent(crate::config::USER_AGENT);
         Self {
             key,
             session,
