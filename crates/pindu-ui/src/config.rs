@@ -12,6 +12,8 @@ pub const RESOURCE_BASE_PATH: &str = "/io/github/tim_van_oudheusden/pindu-launch
 pub const GETTEXT_PACKAGE: &str = "pindu-launcher";
 /// The crate version, shown in the About dialog.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The HTTP `User-Agent` the application's own soup sessions send.
+pub(crate) const USER_AGENT: &str = concat!("pindu-launcher/", env!("CARGO_PKG_VERSION"));
 
 /// Where the compiled translations are installed.
 pub const LOCALEDIR: &str = match option_env!("PINDU_LOCALEDIR") {
