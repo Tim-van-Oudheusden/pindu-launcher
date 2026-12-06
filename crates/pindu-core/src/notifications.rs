@@ -1,12 +1,6 @@
 //! The session's notifications, which Quick Access lists: what happened in the background
-//! while the user may not have been looking (a sync that found games, artwork fetched or
-//! not, a Proton build installed or not, a game that needs a permission, a Bluetooth device
-//! that did not pair, connect, disconnect or go, a sound output that could not be chosen, a
-//! rollback or restart the system refused, a network that could not be joined, a program
-//! that kept the machine from suspending, restarting or powering off, a save snapshot that
-//! could not be copied to the user's folder, an app Get Games installed, removed or could
-//! not). Kept in memory for the running session only,
-//! newest first, at most [`CAPACITY`] of them.
+//! while the user may not have been looking. [`Kind`] names each event that posts one.
+//! Kept in memory for the running session only, newest first, at most [`CAPACITY`] of them.
 
 use std::collections::VecDeque;
 
