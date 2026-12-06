@@ -3,7 +3,7 @@
 //! Start Safely and Open Log. The game page and fullscreen mode's options sheet show it.
 
 use crate::launch;
-use crate::launch_outcome::{Ending, LaunchOutcome, SIGTERM};
+use crate::launch_outcome::{Ending, LaunchOutcome};
 use crate::model::{Game, LaunchRoute};
 
 /// A game that quits within this many seconds of its start quit straight away.
@@ -82,26 +82,26 @@ pub struct Explanation {
     pub log: Option<String>,
 }
 
-/// Explains the `last` launch of `game`, when it failed, with what is known now (`facts`):
-/// why, in [`Reason`], and the [`Step`]s that exist for the game. A step that cannot help
-/// while a permission or umu-launcher is missing, or the Proton build is, is left out.
+/// Explains the `last` launch of `game`, when it failed (see [`Ending::failed`]), with what
+/// is known now (`facts`): why, in [`Reason`], and the [`Step`]s that exist for the game. A
+/// step that cannot help while a permission or umu-launcher is missing, or the Proton build
+/// is, is left out.
 pub fn explain(game: &Game, last: &LaunchOutcome, facts: &Facts<'_>) -> Option<Explanation> {
+    if !last.ending.failed() {
+        return None;
+    }
     let at_once = last
         .ended_at
         .is_some_and(|ended_at| ended_at - last.started_at <= AT_ONCE_SECS);
     let reason = match last.ending {
-        Ending::Exited(status) if status != 0 && at_once => Reason::QuitAtOnce(status),
-        Ending::Exited(status) if status != 0 => Reason::QuitWithError(status),
+        Ending::Exited(status) if at_once => Reason::QuitAtOnce(status),
+        Ending::Exited(status) => Reason::QuitWithError(status),
         Ending::Signalled(signal) if CRASH_SIGNALS.contains(&signal) => Reason::Crashed(signal),
-        Ending::Signalled(signal) if signal != SIGTERM => Reason::Ended(signal),
+        Ending::Signalled(signal) => Reason::Ended(signal),
         Ending::NotStarted => not_started(last, facts),
         Ending::HandOffFailed => Reason::LauncherNotOpened,
         Ending::NoAnswer => Reason::LauncherNoAnswer,
-        Ending::Pending
-        | Ending::Exited(_)
-        | Ending::Signalled(_)
-        | Ending::Lost
-        | Ending::HandedOff => return None,
+        Ending::Pending | Ending::Lost | Ending::HandedOff => return None,
     };
     let through_umu = matches!(last.route, LaunchRoute::Proton | LaunchRoute::Runtime);
     let enable = last.route == LaunchRoute::Host && facts.needs_permission;
