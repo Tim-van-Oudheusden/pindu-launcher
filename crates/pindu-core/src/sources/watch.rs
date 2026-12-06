@@ -19,10 +19,7 @@ pub fn key_paths(source: Source, root: &Path) -> Vec<PathBuf> {
     };
     match source {
         // Manifests come and go as games are installed, so the folder is watched.
-        Source::Steam => vec![
-            root.join(steam::LIBRARY_FOLDERS),
-            root.join("steamapps"),
-        ],
+        Source::Steam => vec![root.join(steam::LIBRARY_FOLDERS), root.join("steamapps")],
         Source::HeroicEpic => store(heroic::EPIC_LIBRARY, Some(heroic::EPIC_INSTALLED)),
         Source::HeroicGog => store(heroic::GOG_LIBRARY, Some(heroic::GOG_INSTALLED)),
         Source::HeroicAmazon => store(heroic::AMAZON_LIBRARY, Some(heroic::AMAZON_INSTALLED)),
