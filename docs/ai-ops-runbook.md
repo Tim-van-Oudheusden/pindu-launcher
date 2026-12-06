@@ -16,6 +16,7 @@ repository.
 | Packaging (`.github/workflows/packaging.yml`, `scripts/packaging-issue.sh`) | `GITHUB_TOKEN`, `contents: read`; its `issue` job has `issues: write` | Every push to `main` (the merge queue starts one after each merge), nightly at 02:41 UTC, and a manual run | No; it builds and uploads artifacts, and opens or closes the `ci: Packaging failing on main` issue |
 | Merge queue (`.github/workflows/merge-queue.yml`, `scripts/merge-queue.sh`) | `GITHUB_TOKEN`; `pick` reads pull requests, `land` and `reject` write | A pull request workflow succeeds, a draft is marked ready, a person removes `hold`, `blocked`, `sentinel-alert` or `automated`, or a manual run | Yes: it merges one ready, not high-risk pull request at a time, after re-running the Rust and Meson checks on it merged with `main` |
 | Release (`.github/workflows/release.yml`) | `GITHUB_TOKEN`; only its `publish` job has `contents: write`, only its `provenance` job `id-token: write` and `attestations: write` to sign the RPMs' build provenance, and its `recipes` job `contents: write` and `pull-requests: write` to open the recipe bump | A pushed `v*` tag, or a manual run for an existing tag | No; it publishes a GitHub release for the tag and, for a final release, pushes a `chore/recipes-X.Y.Z` branch and opens the AUR and nixpkgs bump pull request ([`releasing.md`](releasing.md)) |
+| Claude Code in CI (`.github/workflows/claude.yml`) | The Claude GitHub App, through `anthropics/claude-code-action`; the job has `contents: write`, `pull-requests: write`, `issues: write` and `id-token: write` | An issue labelled `ai-fix-requested` by a person or by Hive's App, or `@claude` from the owner or a collaborator on an issue or pull request | Only through a pull request: it pushes a `claude/*` branch and opens a pull request that passes the ruleset |
 | Hive agents | The `hive-worker-bee` GitHub App, outside this repository | Hive's scheduler and the Hive dashboard, at the operational level the maintainer set (L2–L3 to start, #237) | Only through a pull request that passes the ruleset |
 | Local CLI agents (Claude Code, Copilot, Cursor and others) | The maintainer's own `gh` login and SSH key | A session the maintainer starts | Only through a pull request (`AGENTS.md`, "Sessions with GitHub Issues") |
 
@@ -26,7 +27,7 @@ to [Stopping the agents](#stopping-the-agents).
 
 | Question | Signal | Command |
 | --- | --- | --- |
-| What are agents working on? | Open pull requests by head branch: `<type>/<number>-<slug>` from CLI agents and Hive | `gh pr list --json number,title,headRefName,author,labels` |
+| What are agents working on? | Open pull requests by head branch: `<type>/<number>-<slug>` from CLI agents and Hive, `claude/*` from Claude Code in CI | `gh pr list --json number,title,headRefName,author,labels` |
 | Who holds an issue? | Its assignee, or Hive's claim comment and label | `gh issue view <N> --json assignees,labels,comments` |
 | What has Hive done? | Pull requests and issues by its App | `gh pr list --state all --author app/hive-worker-bee` |
 | Is a pull request ready to merge? | The ruleset's required checks and the merge state | `gh pr checks <N>`, `gh pr view <N> --json mergeStateStatus` |
@@ -142,7 +143,8 @@ To pause agent work, for example during an incident or while a bad instruction g
 | Hive, pause | Pause the repository in the Hive dashboard, or lower its operational level there so Hive only proposes work | Resume it, or raise the level again |
 | Hive, hard stop | Revoke the `hive-worker-bee` App's access to this repository in the repository's GitHub App settings | Reinstall the App |
 | Hive on one issue | Remove its claim label and unassign the issue (`gh issue edit <N> --remove-label <label> --remove-assignee <login>`) | Hive can claim it again |
-| A labelled hand-off | Remove the label that hands issues to an agent (for example `ai-fix-requested`, once #246 adds it): `gh issue edit <N> --remove-label <label>` | Add it again |
+| A labelled hand-off | Remove the label that hands issues to an agent (for example `ai-fix-requested`, which starts Claude Code in CI): `gh issue edit <N> --remove-label <label>` | Add it again |
+| Claude Code in CI | `gh workflow disable claude.yml`: this stops the `ai-fix-requested` label and `@claude` mentions alike | `gh workflow enable claude.yml` |
 | Automatic merges by the merge queue | `gh workflow disable merge-queue.yml` | `gh workflow enable merge-queue.yml`, then `gh workflow run merge-queue.yml` |
 | One pull request in the merge queue | `gh pr edit <N> --add-label hold` | `gh pr edit <N> --remove-label hold` |
 | A workflow | `gh workflow disable <file>` | `gh workflow enable <file>` |
