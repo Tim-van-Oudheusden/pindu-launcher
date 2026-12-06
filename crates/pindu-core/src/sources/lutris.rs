@@ -20,9 +20,12 @@ const HIDDEN: &str = ".hidden";
 /// Lutris's category for favourites.
 const FAVOURITE: &str = "favorite";
 
+/// The game database in the Lutris folder.
+pub(super) const DATABASE: &str = "pga.db";
+
 /// Imports the Lutris folder at `root` (a resolved Lutris location).
 pub fn import(root: &Path) -> Result<Snapshot, ImportError> {
-    let live = root.join("pga.db");
+    let live = root.join(DATABASE);
     let fail = |message: String| ImportError {
         path: live.clone(),
         message,

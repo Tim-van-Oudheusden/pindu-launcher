@@ -30,6 +30,27 @@ struct Install {
     platform: Option<Platform>,
 }
 
+/// Epic's library, below the Heroic folder.
+pub(super) const EPIC_LIBRARY: &str = "store_cache/legendary_library.json";
+/// GOG's library, below the Heroic folder.
+pub(super) const GOG_LIBRARY: &str = "store_cache/gog_library.json";
+/// Amazon's library, below the Heroic folder.
+pub(super) const AMAZON_LIBRARY: &str = "store_cache/nile_library.json";
+/// The sideloaded games, below the Heroic folder.
+pub(super) const SIDELOAD_LIBRARY: &str = "sideload_apps/library.json";
+/// Epic's installed games, below the Heroic folder.
+pub(super) const EPIC_INSTALLED: &str = "legendaryConfig/legendary/installed.json";
+/// GOG's installed games, below the Heroic folder.
+pub(super) const GOG_INSTALLED: &str = "gog_store/installed.json";
+/// Amazon's installed games, below the Heroic folder.
+pub(super) const AMAZON_INSTALLED: &str = "nile_config/nile/installed.json";
+/// The per-game overrides every store shares, below the Heroic folder.
+pub(super) const OVERRIDES: &str = "store/game-overrides.json";
+/// The hidden, favourite and category lists every store shares, below the Heroic folder.
+pub(super) const CONFIG: &str = "store/config.json";
+/// The playtime of every store's games, below the Heroic folder.
+pub(super) const TIMESTAMPS: &str = "store/timestamp.json";
+
 /// Where one Heroic store keeps its files.
 struct Store {
     library: &'static str,
@@ -40,10 +61,10 @@ struct Store {
 impl Store {
     fn of(source: Source) -> Option<Self> {
         let (library, runner) = match source {
-            Source::HeroicEpic => ("store_cache/legendary_library.json", "legendary"),
-            Source::HeroicGog => ("store_cache/gog_library.json", "gog"),
-            Source::HeroicAmazon => ("store_cache/nile_library.json", "nile"),
-            Source::HeroicSideload => ("sideload_apps/library.json", "sideload"),
+            Source::HeroicEpic => (EPIC_LIBRARY, "legendary"),
+            Source::HeroicGog => (GOG_LIBRARY, "gog"),
+            Source::HeroicAmazon => (AMAZON_LIBRARY, "nile"),
+            Source::HeroicSideload => (SIDELOAD_LIBRARY, "sideload"),
             _ => return None,
         };
         Some(Self { library, runner })
@@ -64,13 +85,10 @@ pub fn import(root: &Path, source: Source) -> Result<Snapshot, ImportError> {
 
     let mut snapshot = Snapshot::new(source);
     let installed = read_installed(root, source, &mut snapshot.errors);
-    let overrides = read_optional(
-        &root.join("store/game-overrides.json"),
-        &mut snapshot.errors,
-    );
-    let config = read_optional(&root.join("store/config.json"), &mut snapshot.errors);
+    let overrides = read_optional(&root.join(OVERRIDES), &mut snapshot.errors);
+    let config = read_optional(&root.join(CONFIG), &mut snapshot.errors);
     let flags = Flags::from_config(&config);
-    let timestamps = read_optional(&root.join("store/timestamp.json"), &mut snapshot.errors);
+    let timestamps = read_optional(&root.join(TIMESTAMPS), &mut snapshot.errors);
 
     let entries = library
         .get("library")
@@ -225,9 +243,9 @@ fn read_installed(
     errors: &mut Vec<String>,
 ) -> HashMap<String, Install> {
     let relative = match source {
-        Source::HeroicEpic => "legendaryConfig/legendary/installed.json",
-        Source::HeroicGog => "gog_store/installed.json",
-        Source::HeroicAmazon => "nile_config/nile/installed.json",
+        Source::HeroicEpic => EPIC_INSTALLED,
+        Source::HeroicGog => GOG_INSTALLED,
+        Source::HeroicAmazon => AMAZON_INSTALLED,
         _ => return HashMap::new(),
     };
     let json = read_optional(&root.join(relative), errors);

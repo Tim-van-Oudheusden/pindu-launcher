@@ -2,50 +2,40 @@
 
 use std::path::{Path, PathBuf};
 
-use super::desktop;
 use super::location::{HostDirs, Location};
+use super::{bottles, desktop, faugus, heroic, itch, legendary, lutris, steam};
 use crate::model::Source;
 
 /// The files (and for Steam, the manifest folder) whose changes mean a source changed,
 /// below the source's resolved folder `root`.
 pub fn key_paths(source: Source, root: &Path) -> Vec<PathBuf> {
-    let heroic = |library: &str, installed: Option<&str>| {
+    let store = |library: &str, installed: Option<&str>| {
         [Some(library), installed]
             .into_iter()
             .flatten()
-            .chain([
-                "store/config.json",
-                "store/game-overrides.json",
-                "store/timestamp.json",
-            ])
+            .chain([heroic::CONFIG, heroic::OVERRIDES, heroic::TIMESTAMPS])
             .map(|path| root.join(path))
             .collect()
     };
     match source {
         // Manifests come and go as games are installed, so the folder is watched.
         Source::Steam => vec![
-            root.join("steamapps/libraryfolders.vdf"),
+            root.join(steam::LIBRARY_FOLDERS),
             root.join("steamapps"),
         ],
-        Source::HeroicEpic => heroic(
-            "store_cache/legendary_library.json",
-            Some("legendaryConfig/legendary/installed.json"),
-        ),
-        Source::HeroicGog => heroic(
-            "store_cache/gog_library.json",
-            Some("gog_store/installed.json"),
-        ),
-        Source::HeroicAmazon => heroic(
-            "store_cache/nile_library.json",
-            Some("nile_config/nile/installed.json"),
-        ),
-        Source::HeroicSideload => heroic("sideload_apps/library.json", None),
-        Source::Lutris => vec![root.join("pga.db")],
-        Source::Bottles => vec![root.join("library.yml")],
-        Source::Faugus => vec![root.join("games.json")],
+        Source::HeroicEpic => store(heroic::EPIC_LIBRARY, Some(heroic::EPIC_INSTALLED)),
+        Source::HeroicGog => store(heroic::GOG_LIBRARY, Some(heroic::GOG_INSTALLED)),
+        Source::HeroicAmazon => store(heroic::AMAZON_LIBRARY, Some(heroic::AMAZON_INSTALLED)),
+        Source::HeroicSideload => store(heroic::SIDELOAD_LIBRARY, None),
+        Source::Lutris => vec![root.join(lutris::DATABASE)],
+        Source::Bottles => vec![root.join(bottles::LIBRARY)],
+        Source::Faugus => vec![root.join(faugus::LIBRARY)],
         // butler keeps the database in WAL mode, so new rows land in the log first.
-        Source::Itch => vec![root.join("db/butler.db"), root.join("db/butler.db-wal")],
-        Source::Legendary => vec![root.join("installed.json")],
+        Source::Itch => vec![
+            root.join(itch::DATABASE),
+            root.join(format!("{}-wal", itch::DATABASE)),
+        ],
+        Source::Legendary => vec![root.join(legendary::INSTALLED)],
         // An external importer's helper names its own paths in its probe.
         Source::Desktop | Source::Manual | Source::External => Vec::new(),
     }

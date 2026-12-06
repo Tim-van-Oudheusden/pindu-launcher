@@ -13,9 +13,12 @@ use serde_json::Value as Json;
 use super::{ImportError, ImportedGame, Snapshot};
 use crate::model::{LaunchConfig, LaunchKind, Platform, Source};
 
+/// The installed games file in the Legendary folder.
+pub(super) const INSTALLED: &str = "installed.json";
+
 /// Imports the Legendary folder at `root`.
 pub fn import(root: &Path) -> Result<Snapshot, ImportError> {
-    let installed_path = root.join("installed.json");
+    let installed_path = root.join(INSTALLED);
     let fail = |message: String| ImportError {
         path: installed_path.clone(),
         message,

@@ -14,13 +14,16 @@ use super::external::protocol::Probe;
 use super::{ImportError, ImportedGame, Snapshot, watch};
 use crate::model::{ArtLayout, LaunchKind, Platform, Source};
 
+/// The library file in the Bottles folder.
+pub(super) const LIBRARY: &str = "library.yml";
+
 /// The Bottles folder among `candidates`, for the protocol's probe: the first that holds
 /// `library.yml`, as [`super::location::Location`] resolves it, with the files whose
 /// change means a resync ([`watch::key_paths`]).
 pub fn probe(candidates: &[PathBuf]) -> Option<Probe> {
     let root = candidates
         .iter()
-        .find(|candidate| candidate.join("library.yml").exists())?;
+        .find(|candidate| candidate.join(LIBRARY).exists())?;
     Some(Probe {
         root: root.clone(),
         watch: watch::key_paths(Source::Bottles, root),
@@ -29,7 +32,7 @@ pub fn probe(candidates: &[PathBuf]) -> Option<Probe> {
 
 /// Imports the Bottles folder at `root` (a resolved Bottles location).
 pub fn import(root: &Path) -> Result<Snapshot, ImportError> {
-    let library_path = root.join("library.yml");
+    let library_path = root.join(LIBRARY);
     let library = read_yaml(&library_path).map_err(|message| ImportError {
         path: library_path.clone(),
         message,

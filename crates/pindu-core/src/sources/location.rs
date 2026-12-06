@@ -8,6 +8,7 @@ use std::ffi::OsString;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use super::{bottles, faugus, heroic, itch, legendary, lutris, steam};
 use crate::model::{Source, SourceState};
 use crate::paths::{config_home, data_home};
 use crate::store::{self, Store};
@@ -101,7 +102,7 @@ impl Location {
     pub fn of(source: Source, dirs: &HostDirs) -> Option<Self> {
         let home = &dirs.home;
         let flatpak = |app_id: &str, rest: &str| home.join(".var/app").join(app_id).join(rest);
-        let heroic = || {
+        let heroic_dirs = || {
             vec![
                 dirs.config_home.join("heroic"),
                 flatpak("com.heroicgameslauncher.hgl", "config/heroic"),
@@ -114,44 +115,44 @@ impl Location {
                     dirs.data_home.join("Steam"),
                     flatpak("com.valvesoftware.Steam", "data/Steam"),
                 ],
-                &["steamapps/libraryfolders.vdf"],
+                &[steam::LIBRARY_FOLDERS],
             ),
-            Source::HeroicEpic => (heroic(), &["store_cache/legendary_library.json"]),
-            Source::HeroicGog => (heroic(), &["store_cache/gog_library.json"]),
-            Source::HeroicAmazon => (heroic(), &["store_cache/nile_library.json"]),
-            Source::HeroicSideload => (heroic(), &["sideload_apps/library.json"]),
+            Source::HeroicEpic => (heroic_dirs(), &[heroic::EPIC_LIBRARY]),
+            Source::HeroicGog => (heroic_dirs(), &[heroic::GOG_LIBRARY]),
+            Source::HeroicAmazon => (heroic_dirs(), &[heroic::AMAZON_LIBRARY]),
+            Source::HeroicSideload => (heroic_dirs(), &[heroic::SIDELOAD_LIBRARY]),
             Source::Lutris => (
                 vec![
                     dirs.data_home.join("lutris"),
                     flatpak("net.lutris.Lutris", "data/lutris"),
                 ],
-                &["pga.db"],
+                &[lutris::DATABASE],
             ),
             Source::Bottles => (
                 vec![
                     dirs.data_home.join("bottles"),
                     flatpak("com.usebottles.bottles", "data/bottles"),
                 ],
-                &["library.yml"],
+                &[bottles::LIBRARY],
             ),
             Source::Faugus => (
                 vec![
                     dirs.data_home.join("faugus-launcher"),
                     flatpak("io.github.Faugus.faugus-launcher", "data/faugus-launcher"),
                 ],
-                &["games.json"],
+                &[faugus::LIBRARY],
             ),
             // Legendary has no Flatpak; Heroic keeps its own copy under its folder.
             Source::Legendary => (
                 vec![dirs.config_home.join("legendary")],
-                &["installed.json"],
+                &[legendary::INSTALLED],
             ),
             Source::Itch => (
                 vec![
                     dirs.config_home.join("itch"),
                     flatpak("io.itch.itch", "config/itch"),
                 ],
-                &["db/butler.db"],
+                &[itch::DATABASE],
             ),
             // Each external importer's helper probes its own candidates.
             Source::Desktop | Source::Manual | Source::External => return None,

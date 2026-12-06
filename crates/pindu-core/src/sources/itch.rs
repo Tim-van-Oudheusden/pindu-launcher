@@ -23,9 +23,12 @@ use crate::model::{LaunchKind, Platform, Source, Timestamp};
 /// itch.io classifications of pages that are not something to play.
 const NOT_PLAYED: &[&str] = &["assets", "soundtrack", "comic", "book", "physical_game"];
 
+/// butler's database in the itch folder.
+pub(super) const DATABASE: &str = "db/butler.db";
+
 /// Imports the itch folder at `root` (a resolved itch location).
 pub fn import(root: &Path) -> Result<Snapshot, ImportError> {
-    let live = root.join("db/butler.db");
+    let live = root.join(DATABASE);
     let fail = |message: String| ImportError {
         path: live.clone(),
         message,
