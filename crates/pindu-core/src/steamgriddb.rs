@@ -212,7 +212,7 @@ fn data(json: &Json) -> Vec<Json> {
 /// `Retry-After` when it gives one, else 1, 2, 4… seconds, at most a minute; `None` once
 /// [`MAX_ATTEMPTS`] tries were made.
 pub fn retry_delay(attempt: u32, retry_after_secs: Option<u64>) -> Option<Duration> {
-    if attempt >= MAX_ATTEMPTS {
+    if attempt + 1 >= MAX_ATTEMPTS {
         return None;
     }
     let secs = retry_after_secs.unwrap_or(1 << attempt.min(6));
@@ -557,6 +557,7 @@ mod tests {
         assert_eq!(retry_delay(1, Some(12)), Some(Duration::from_secs(12)));
         assert_eq!(retry_delay(2, Some(600)), Some(Duration::from_secs(60)));
         assert_eq!(retry_delay(MAX_ATTEMPTS, None), None);
+        assert_eq!(retry_delay(MAX_ATTEMPTS - 1, None), None);
     }
 
     #[test]
