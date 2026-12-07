@@ -177,6 +177,30 @@ while read -r dash tier glob; do
   fi
 done <"$shipped"
 
+# .github/CODEOWNERS owns every high rule. A rule's glob is reduced to a path (`dir/*` to `dir/`, a leading
+# `*/` dropped), which must equal a CODEOWNERS pattern or sit under one that ends in `/`.
+while read -r pattern _; do
+  case "$pattern" in '' | '#'*) continue ;; esac
+  printf '%s\n' "${pattern#/}"
+done <"$root/.github/CODEOWNERS" >"$tmp/owned"
+while read -r dash tier glob; do
+  [ "$dash" = - ] && [ "$tier" = high ] || continue
+  path="${glob#\*/}"
+  case "$path" in */\*) path="${path%\*}" ;; esac
+  owned=no
+  while read -r owner; do
+    case "$owner" in
+      */) case "$path" in "$owner"*) owned=yes ;; esac ;;
+      *) [ "$path" = "$owner" ] && owned=yes ;;
+    esac
+  done <"$tmp/owned"
+  if [ "$owned" = yes ]; then
+    ok ".github/CODEOWNERS owns the high rule '$glob'"
+  else
+    not_ok ".github/CODEOWNERS has no owner for the high rule '$glob'"
+  fi
+done <"$shipped"
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures case(s) failed"
   exit 1
