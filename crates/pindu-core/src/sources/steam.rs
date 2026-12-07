@@ -17,9 +17,12 @@ use crate::model::{ArtLayout, DeckCompatibility, DeckRating, LaunchKind, Platfor
 /// `StateFlags` bit for a fully installed app.
 const STATE_FULLY_INSTALLED: i64 = 4;
 
+/// The list of Steam library folders in the Steam installation.
+pub(super) const LIBRARY_FOLDERS: &str = "steamapps/libraryfolders.vdf";
+
 /// Imports the Steam installation at `root` (a resolved Steam location).
 pub fn import(root: &Path) -> Result<Snapshot, ImportError> {
-    let folders_path = root.join("steamapps/libraryfolders.vdf");
+    let folders_path = root.join(LIBRARY_FOLDERS);
     let folders = fs::read_to_string(&folders_path)
         .map_err(|error| error.to_string())
         .and_then(|text| vdf::parse_text(&text).map_err(|error| error.to_string()))

@@ -16,10 +16,13 @@ use crate::model::{ArtLayout, LaunchConfig, LaunchKind, Platform, Source};
 /// Faugus's Flatpak ID; its data folder lives under `~/.var/app/<id>`.
 const FLATPAK_ID: &str = "io.github.Faugus.faugus-launcher";
 
+/// The library file in Faugus's data folder.
+pub(super) const LIBRARY: &str = "games.json";
+
 /// Imports the Faugus data folder at `root`. `utc_offset` (seconds east of UTC) turns the
 /// local times Faugus records into timestamps.
 pub fn import(root: &Path, utc_offset: i64) -> Result<Snapshot, ImportError> {
-    let games_path = root.join("games.json");
+    let games_path = root.join(LIBRARY);
     let fail = |message: String| ImportError {
         path: games_path.clone(),
         message,
