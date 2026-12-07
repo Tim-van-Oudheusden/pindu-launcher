@@ -220,10 +220,16 @@ pub fn install_state(release: &Release, installed: &[String], step: Option<Step>
     }
 }
 
+/// How an install's work folder name starts, which [`clean_leftovers`] looks for.
+const WORK_PREFIX: &str = ".download-";
+
+/// How the name of a build being removed starts, which [`clean_leftovers`] looks for.
+const REMOVE_PREFIX: &str = ".remove-";
+
 /// The folder an install of `folder` works in: inside the tools folder, so the finished
 /// build moves in with one rename, and hidden, so it is never taken for a build.
 pub fn work_dir(tools: &Path, folder: &str) -> PathBuf {
-    tools.join(format!(".download-{folder}"))
+    tools.join(format!("{WORK_PREFIX}{folder}"))
 }
 
 /// Deletes what the install of `folder` left in its work folder: the tarball, whole or
@@ -264,7 +270,7 @@ pub fn finish_install(unpacked: &Path, tools: &Path, folder: &str) -> io::Result
 /// removed build is never taken for one.
 pub fn remove_build(tools: &Path, folder: &str) -> io::Result<()> {
     let path = build_path(tools, folder)?;
-    let doomed = tools.join(format!(".remove-{folder}"));
+    let doomed = tools.join(format!("{REMOVE_PREFIX}{folder}"));
     if doomed.exists() {
         std::fs::remove_dir_all(&doomed)?;
     }
@@ -281,9 +287,9 @@ pub fn clean_leftovers(tools: &Path, running: &[String]) {
     for entry in entries.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        let leftover = match name.strip_prefix(".download-") {
+        let leftover = match name.strip_prefix(WORK_PREFIX) {
             Some(folder) => !running.iter().any(|running| running == folder),
-            None => name.starts_with(".remove-"),
+            None => name.starts_with(REMOVE_PREFIX),
         };
         if leftover {
             let _ = std::fs::remove_dir_all(entry.path());
