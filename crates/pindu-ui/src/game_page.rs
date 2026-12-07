@@ -135,8 +135,9 @@ mod imp {
         pub gamemode_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
         pub wrappers_row: TemplateChild<adw::EntryRow>,
-        /// The shown game and its `notify::playing` handler.
-        pub playing_handler: RefCell<Option<(GameObject, Vec<glib::SignalHandlerId>)>>,
+        /// The shown game, and the handlers that follow its properties, which `dispose`
+        /// disconnects.
+        pub game_handlers: RefCell<Option<(GameObject, Vec<glib::SignalHandlerId>)>>,
         /// Whether the page shows fullscreen mode's presentation.
         pub fullscreen: Cell<bool>,
         /// The game whose launch settings are shown, and where they are stored.
@@ -212,7 +213,7 @@ mod imp {
 
     impl ObjectImpl for GamePage {
         fn dispose(&self) {
-            if let Some((object, handlers)) = self.playing_handler.take() {
+            if let Some((object, handlers)) = self.game_handlers.take() {
                 for handler in handlers {
                     object.disconnect(handler);
                 }
@@ -297,8 +298,7 @@ impl GamePage {
                 move |object, _| page.show_title(&object.game().title)
             ),
         ));
-        imp.playing_handler
-            .replace(Some((object.clone(), handlers)));
+        imp.game_handlers.replace(Some((object.clone(), handlers)));
         self.show_playing(object.playing());
         imp.favourite_button.set_action_target_value(Some(&target));
         self.show_favourite(game.favourite);
@@ -460,8 +460,8 @@ impl GamePage {
 impl GamePage {
     /// The game the page shows.
     pub fn game(&self) -> Option<GameObject> {
-        let handler = self.imp().playing_handler.borrow();
-        handler.as_ref().map(|(object, _)| object.clone())
+        let shown = self.imp().game_handlers.borrow();
+        shown.as_ref().map(|(object, _)| object.clone())
     }
 
     /// Shows fullscreen mode's presentation: larger art, Add to Collection and Options
