@@ -7,8 +7,7 @@ shipped as a Flatpak on `org.gnome.Platform//51`. GitHub Releases are the releas
 later goal in the Nice to have milestone (#63).
 
 `crates/pindu-core` is the GTK-free core, `crates/pindu-ui` the GTK shells (binary `pindu-launcher`); `data/` holds the
-Blueprint files, GSettings schema, desktop file, MetaInfo and icons. The development manifest arrives with #4 and CI with
-#5; commands below that need those files apply from then on.
+Blueprint files, GSettings schema, desktop file, MetaInfo and icons.
 
 This file is authoritative. `CLAUDE.md`, `.github/copilot-instructions.md` and `.cursor/rules/agent-guidance.mdc` are
 short companions that defer to it; `prompts/` holds review and pull request templates, and `.claude/` holds the agent
@@ -97,10 +96,10 @@ Work is NOT complete until the issue branch is pushed and its pull request is op
    cargo test --workspace
    meson setup _build && meson test -C _build
    ```
-   `meson setup` refuses an existing `_build`; use `meson setup --reconfigure _build` after the first time. Once #4 has
-   landed, also build the development manifest with `flatpak-builder --user --install --force-clean _flatpak
+   `meson setup` refuses an existing `_build`; use `meson setup --reconfigure _build` after the first time. Also build
+   the development manifest with `flatpak-builder --user --install --force-clean _flatpak
    build-aux/flatpak/io.github.tim_van_oudheusden.pindu-launcher-devel.yml` and run `flatpak-builder-lint --exceptions
-   --user-exceptions build-aux/flatpak/lint-exceptions.json` on it; CI (`.github/workflows/ci.yml`) runs the same
+   --user-exceptions build-aux/flatpak/lint-exceptions.json` on it; CI (`.github/workflows/ci.yml`) runs the same.
 3. **Update issue status** — comment progress on the GitHub issue
 4. **Push the branch and open a PR**:
    ```bash
