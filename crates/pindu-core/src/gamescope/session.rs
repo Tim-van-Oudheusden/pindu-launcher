@@ -13,8 +13,9 @@ use std::path::Path;
 use crate::launch::Command;
 use crate::system::power::{PowerAction, PowerEntry, PowerState};
 
-/// Where the distribution keeps `os-session-select`, on the host.
-const OS_SESSION_SELECT: &str = "/usr/lib/os-session-select";
+/// Where the distribution keeps `os-session-select`, under the host's `/usr`: the dock
+/// looks for it there, and Switch to Desktop runs the same file.
+const OS_SESSION_SELECT: &str = "lib/os-session-select";
 
 /// What the launcher knows about the session it runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -57,14 +58,14 @@ impl Session {
 /// to return to, under the host's `/usr` (`host_usr`: `/run/host/usr` inside Flatpak,
 /// through `host-os:ro`).
 pub fn has_os_session_select(host_usr: &Path) -> bool {
-    host_usr.join("lib/os-session-select").is_file()
+    host_usr.join(OS_SESSION_SELECT).is_file()
 }
 
 /// The command Switch to Desktop runs on the host: `os-session-select desktop`, which
 /// makes the desktop the session to return to and, on most distributions, ends this one.
 pub fn switch_to_desktop_command() -> Command {
     Command {
-        argv: vec![OS_SESSION_SELECT.to_owned(), "desktop".to_owned()],
+        argv: vec![format!("/usr/{OS_SESSION_SELECT}"), "desktop".to_owned()],
         environment: BTreeMap::new(),
         working_dir: None,
     }

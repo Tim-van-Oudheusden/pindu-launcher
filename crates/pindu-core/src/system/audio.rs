@@ -10,17 +10,23 @@ use std::rc::{Rc, Weak};
 
 use serde_json::Value;
 
+/// The program that reads the outputs; [`TOOLS`] looks for the same one that runs.
+const PW_DUMP: &str = "pw-dump";
+
+/// The program that sets the default; [`TOOLS`] looks for the same one that runs.
+const WPCTL: &str = "wpctl";
+
 /// The programs the section runs: `pw-dump` reads the outputs, `wpctl` sets the default.
 /// Without either the section is hidden.
-pub const TOOLS: [&str; 2] = ["pw-dump", "wpctl"];
+pub const TOOLS: [&str; 2] = [PW_DUMP, WPCTL];
 
 /// The command that dumps PipeWire's objects as JSON, once.
-pub const DUMP_COMMAND: [&str; 1] = ["pw-dump"];
+pub const DUMP_COMMAND: [&str; 1] = [PW_DUMP];
 
 /// The command that makes the output with PipeWire object id `id` the default: an argv
 /// list, never a shell string.
 pub fn set_default_command(id: u32) -> [String; 3] {
-    ["wpctl".to_owned(), "set-default".to_owned(), id.to_string()]
+    [WPCTL.to_owned(), "set-default".to_owned(), id.to_string()]
 }
 
 /// An audio output: a PipeWire node of class `Audio/Sink`.
