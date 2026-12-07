@@ -103,7 +103,7 @@ portal, so the Flatpak needs no new permission, and everything works with a cont
 | #534 Show Steam Deck compatibility from Steam's own files | Steam's rating, read offline, on both game pages | #523, #526 |
 | #535 Start a game once in safe mode | Start Safely from both shells | |
 
-#531 adds the last migration of the current chain, after #526's.
+#531 added migration 0009, after #526's 0008.
 
 ## Decisions
 

@@ -73,7 +73,7 @@ with the Windows or Native toggle on, ROMs are filtered out, which matches what 
 
 ### New tables
 
-One migration, appended after the chain this roadmap fixes (0006 to MD-2, MD-4, CL-1):
+One migration, appended after the newest one in `crates/pindu-core/src/store/migrations/`:
 
 | Table | Holds |
 | --- | --- |
@@ -145,7 +145,7 @@ A draft, to be filed only if the maintainer decides yes:
 
 | Issue | Covers | Depends on |
 | --- | --- | --- |
-| EM-2 Add emulator profiles and ROM folders to the library store | The migration (`emulator_profiles`, `rom_folders`), `Source::Emulator`, store functions, backup of profiles and folders | The decision, CL-1 #531 (the last migration in the chain) |
+| EM-2 Add emulator profiles and ROM folders to the library store | The migration (`emulator_profiles`, `rom_folders`), `Source::Emulator`, store functions, backup of profiles and folders | The decision (its migration goes after the newest one in `crates/pindu-core/src/store/migrations/`) |
 | EM-3 Scan ROM folders read-only | The scanner: extensions, title tags, `.m3u`/`.cue`/`.gdi` sets, native IDs, launch configs from profiles; a scan benchmark at 30,000 files through the document portal | EM-2 |
 | EM-4 Start ROMs with their emulator profile | Argv from the template, host programs and `flatpak run --file-forwarding`, the host spawn tier | EM-3 |
 | EM-5 Edit emulator profiles and ROM folders in both shells | Preferences pages and fullscreen mode's settings, with a controller alone; the file chooser and host path | EM-2 |
