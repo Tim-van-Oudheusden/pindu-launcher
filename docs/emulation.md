@@ -73,7 +73,7 @@ with the Windows or Native toggle on, ROMs are filtered out, which matches what 
 
 ### New tables
 
-One migration, appended after the chain this roadmap fixes (0006 to MD-2, MD-4, CL-1):
+One migration, appended after the newest one in `crates/pindu-core/src/store/migrations/`:
 
 | Table | Holds |
 | --- | --- |
