@@ -15,6 +15,7 @@ use pindu_core::gamescope::{self, Front};
 use pindu_core::hints::Launching;
 use pindu_core::launch_overlay::{CANCEL_AFTER, Effect, Event, Launch, LaunchOverlay};
 use pindu_core::model::GameId;
+use pindu_core::panels::Playing;
 
 use crate::application::PinduApplication;
 use crate::game_page::GamePage;
@@ -67,7 +68,12 @@ impl PinduWindow {
     /// Starts following a Play of `game` in fullscreen mode: the starting screen goes up
     /// over its page until the launch is through, and offers Cancel after a while.
     pub fn begin_launch(&self, game: &GameObject) {
-        if !self.is_fullscreen() || permission_service::needs_permission(&game.game()) {
+        // A game that runs is brought back, not started, and one that needs a permission
+        // is explained (see `launch_service::play`): neither has a launch to follow.
+        if !self.is_fullscreen()
+            || game.playing() != Playing::No
+            || permission_service::needs_permission(&game.game())
+        {
             return;
         }
         let Some(launch) = Launch::of(&game.game()) else {

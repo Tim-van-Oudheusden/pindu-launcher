@@ -51,7 +51,6 @@ use pindu_core::launch::{Start, WebPage};
 use pindu_core::library::{Filters, View};
 use pindu_core::model::GameId;
 use pindu_core::notifications::{Kind, Target};
-use pindu_core::panels::Playing;
 use pindu_core::setup::SetupState;
 use pindu_core::sources::location::HostDirs;
 use pindu_core::steamgriddb::{self, RunNotice};
@@ -718,7 +717,8 @@ impl PinduApplication {
             .parameter_type(Some(glib::VariantTy::STRING))
             .activate(move |app: &Self, _, id| app.play(id, Start::Safely))
             .build();
-        // Starts a game without needing a window: `--launch <id>` and Shell search.
+        // Starts a game without needing a window: `--launch <id>` and Shell search. A game
+        // that already runs is brought back, as from the window (see `launch_service::play`).
         let launch_action = gio::ActionEntry::builder("launch-game")
             .parameter_type(Some(glib::VariantTy::STRING))
             .activate(move |app: &Self, _, id| {
@@ -1177,20 +1177,12 @@ impl PinduApplication {
     }
 
     /// Starts a game from the window as `start` says: plainly, keeping its log, or safely.
-    /// A game its store launcher already runs is brought back instead of handed to the
-    /// store again.
+    /// A game that already runs is brought back instead, as `launch_service::play` decides
+    /// for every launch.
     fn play(&self, id: Option<&glib::Variant>, start: Start) {
         let sessions = self.session_service().clone();
         let app = self.clone();
         self.with_game(id, move |window, game, library, toast| {
-            if game.playing() == Playing::InStore {
-                ActionGroupExt::activate_action(
-                    window,
-                    "playing-return",
-                    Some(&game.id().as_str().to_variant()),
-                );
-                return;
-            }
             // In fullscreen mode the launch overlay follows the launch, which reports
             // back through its toast.
             window.begin_launch(game);

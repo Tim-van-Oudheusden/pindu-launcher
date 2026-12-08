@@ -1,9 +1,11 @@
-//! How Play starts a game and how "Open in launcher" reaches its launcher.
+//! How Play starts a game, whether a request to start one may (see [`admit`]), and how "Open
+//! in launcher" reaches its launcher.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::model::{Game, GameId, LaunchConfig, LaunchKind, Source};
+use crate::panels::Playing;
 use crate::sources::sha256::sha256_hex;
 
 /// The way to start a game.
@@ -209,6 +211,43 @@ impl Start {
                 ..config
             },
         }
+    }
+}
+
+/// What a request to start a game comes to, decided once for every way to ask: the
+/// window's Play, Shell search and `pindu-launcher --launch <id>` (see [`admit`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Admission {
+    /// Start the game.
+    Start,
+    /// The game already runs, one we started or one its store launcher runs: bring it back
+    /// instead of starting a second copy or handing it to the store again.
+    Return,
+    /// Do not start the game, for this reason.
+    Refuse(Refusal),
+}
+
+/// Why a game that does not run may not start now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Refusal {
+    /// It needs a permission the sandbox does not have: explain it.
+    Permission,
+    /// Its saves are being restored: start it once done.
+    Restoring,
+}
+
+/// Whether a request to start a game may start it, from whether it runs (`playing`),
+/// whether it needs a permission we lack and whether its saves are being restored. A game
+/// that runs is brought back whatever else holds, as nothing new would start.
+pub fn admit(playing: Playing, needs_permission: bool, restoring: bool) -> Admission {
+    if playing != Playing::No {
+        Admission::Return
+    } else if needs_permission {
+        Admission::Refuse(Refusal::Permission)
+    } else if restoring {
+        Admission::Refuse(Refusal::Restoring)
+    } else {
+        Admission::Start
     }
 }
 
@@ -482,6 +521,43 @@ mod tests {
             environment: [("SDL_VIDEODRIVER".to_owned(), "wayland".to_owned())].into(),
             ..LaunchConfig::default()
         }
+    }
+
+    #[test]
+    fn a_game_that_does_not_run_starts_when_nothing_holds_it_back() {
+        assert_eq!(admit(Playing::No, false, false), Admission::Start);
+    }
+
+    #[test]
+    fn a_game_we_started_is_brought_back_not_started_again() {
+        assert_eq!(admit(Playing::Started, false, false), Admission::Return);
+        assert_eq!(admit(Playing::Started, true, true), Admission::Return);
+    }
+
+    #[test]
+    fn a_game_its_store_runs_is_brought_back_not_handed_to_the_store_again() {
+        assert_eq!(admit(Playing::InStore, false, false), Admission::Return);
+        assert_eq!(admit(Playing::InStore, true, true), Admission::Return);
+    }
+
+    #[test]
+    fn a_game_that_needs_a_permission_is_explained_not_started() {
+        assert_eq!(
+            admit(Playing::No, true, false),
+            Admission::Refuse(Refusal::Permission)
+        );
+        assert_eq!(
+            admit(Playing::No, true, true),
+            Admission::Refuse(Refusal::Permission)
+        );
+    }
+
+    #[test]
+    fn a_game_whose_saves_are_restored_is_held_back() {
+        assert_eq!(
+            admit(Playing::No, false, true),
+            Admission::Refuse(Refusal::Restoring)
+        );
     }
 
     #[test]
