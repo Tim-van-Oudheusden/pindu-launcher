@@ -17,6 +17,15 @@
 # The end-to-end UI smoke test both Flatpak builds and every native package run.
 /tests/e2e/                         @Tim-van-Oudheusden
 
+# Gate tooling: the review rubric, the tier classifier, the token policy check and the
+# report scripts the workflows run.
+/scripts/                           @Tim-van-Oudheusden
+
+# Stored data contracts: every install runs a released schema migration once, and a
+# backup written today must restore in every later version.
+/crates/pindu-core/src/store/migrations/    @Tim-van-Oudheusden
+/crates/pindu-core/src/backup.rs            @Tim-van-Oudheusden
+
 # The build: every meson.build (the nested ones drive cargo and register the
 # tests CI runs) and the build options.
 meson.build                         @Tim-van-Oudheusden
