@@ -71,7 +71,7 @@ Schema migration 6 (#504) adds the grouping layer; the rules follow spike #501.
 - **One tile, one list row, one search result.** Both shells, the desktop list layout and GNOME Shell search show a
   group once: under its preferred copy's title and art (a kind of art the preferred copy lacks comes from the next
   copy that has it), standing for the copy Play starts. A `--launch` or search result naming any copy starts the
-  group's Play copy.
+  group's Play copy, or brings the game back, as Play does, when it already runs.
 - **The game page lists the copies**, the preferred one first, each with its source, whether it is installed and its
   own playtime with where that comes from; the copy Play starts says so.
 - **Changes on a group reach every copy.** Favourite, hide, remove and collection changes made on a group's tile or

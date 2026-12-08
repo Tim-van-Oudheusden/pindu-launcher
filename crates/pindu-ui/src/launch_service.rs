@@ -14,7 +14,9 @@ use gettextrs::gettext;
 use gtk::{gio, glib};
 use pindu_core::add_store::{self, StoreApp};
 use pindu_core::apps::{self, App};
-use pindu_core::launch::{self, Command, Route, Start, SteamSession, StoreClient, WebPage};
+use pindu_core::launch::{
+    self, Admission, Command, Refusal, Route, Start, SteamSession, StoreClient, WebPage,
+};
 use pindu_core::launch_outcome::{Ending, SIGTERM};
 use pindu_core::model::{Game, LaunchRoute, Source};
 use pindu_core::notifications::{Kind, Target};
@@ -59,12 +61,16 @@ pub fn launcher_name(source: Source) -> Option<&'static str> {
 /// (`--launch`, Shell search) nothing is shown, unless the game needs a permission: then
 /// the window opens to explain it, and a notification keeps the explanation for Quick
 /// Access. A game whose saves are being restored does not start either, whatever its route:
-/// a toast says so (see `save_service`). Every launch but one refused for a permission
-/// records how it ended (see `outcome_service`). With `start` keeping a log ("Play with
-/// Logs", "Start Safely"), a game we start keeps its output, and a Windows game Proton's log
-/// too, in a new log of the game (see `log_service`); a safe start runs it without its
-/// wrappers, MangoHud, GameMode or its own environment variables, this once. Any other start
-/// of a game whose session we track keeps the end of its output in a short log.
+/// a toast says so (see `save_service`). A game that already runs, one we started or one
+/// its store launcher runs, is not started again from the window, Shell search or
+/// `--launch`: it is brought back (`win.playing-return`), the window opening for it if
+/// need be. `pindu_core::launch::admit` decides these, for every launch. Every launch but
+/// one refused for a permission records how it ended (see `outcome_service`). With `start`
+/// keeping a log ("Play with Logs", "Start Safely"), a game we start keeps its output, and a
+/// Windows game Proton's log too, in a new log of the game (see `log_service`); a safe
+/// start runs it without its wrappers, MangoHud, GameMode or its own environment
+/// variables, this once. Any other start of a game whose session we track keeps the end of
+/// its output in a short log.
 pub fn play(
     app: &gtk::Application,
     window: Option<&gtk::Window>,
@@ -74,30 +80,50 @@ pub fn play(
     start: Start,
     toast: impl Fn(adw::Toast) + 'static,
 ) {
+    let playing = game.playing();
     let game = game.game().clone();
-    if permission_service::needs_permission(&game) {
-        if let Some(application) = app.downcast_ref::<PinduApplication>() {
-            application.notification_service().post(
-                Kind::Permission,
-                &permission_needed(),
-                &permission_explanation(&game.title),
-                Some(Target::Permissions),
-            );
+    let needs_permission = permission_service::needs_permission(&game);
+    let restoring = save_service::restoring(&game.id);
+    match launch::admit(playing, needs_permission, restoring) {
+        Admission::Start => {}
+        Admission::Return => {
+            // Shell search and `--launch` may come with no window: it opens for the game.
+            if window.is_none() {
+                app.activate();
+            }
+            if let Some(window) = window.cloned().or_else(|| app.active_window()) {
+                window.present();
+                let id = game.id.as_str().to_variant();
+                if let Err(error) = window.activate_action("win.playing-return", Some(&id)) {
+                    glib::g_warning!("pindu", "Could not bring back {}: {error}", game.id);
+                }
+            }
+            return;
         }
-        if window.is_none() {
-            app.activate();
+        Admission::Refuse(Refusal::Permission) => {
+            if let Some(application) = app.downcast_ref::<PinduApplication>() {
+                application.notification_service().post(
+                    Kind::Permission,
+                    &permission_needed(),
+                    &permission_explanation(&game.title),
+                    Some(Target::Permissions),
+                );
+            }
+            if window.is_none() {
+                app.activate();
+            }
+            if let Some(window) = window.cloned().or_else(|| app.active_window()) {
+                explain_permission(&window, &game.title);
+            }
+            return;
         }
-        if let Some(window) = window.cloned().or_else(|| app.active_window()) {
-            explain_permission(&window, &game.title);
+        Admission::Refuse(Refusal::Restoring) => {
+            // Translators: {title} is a game's title.
+            let message = gettext("The saves of “{title}” are being restored: start it once done")
+                .replace("{title}", &game.title);
+            toast(adw::Toast::new(&message));
+            return;
         }
-        return;
-    }
-    if save_service::restoring(&game.id) {
-        // Translators: {title} is a game's title.
-        let message = gettext("The saves of “{title}” are being restored: start it once done")
-            .replace("{title}", &game.title);
-        toast(adw::Toast::new(&message));
-        return;
     }
     let (app, window) = (app.clone(), window.cloned());
     let (library, sessions) = (library.clone(), sessions.clone());
