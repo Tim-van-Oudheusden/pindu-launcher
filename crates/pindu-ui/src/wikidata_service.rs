@@ -54,8 +54,7 @@ pub async fn refresh_metadata(
         return Some(run);
     }
     let languages = wikidata::label_languages(&glib::language_names());
-    let session = soup::Session::new();
-    session.set_user_agent(wikidata::USER_AGENT);
+    let session = crate::config::http_session(wikidata::USER_AGENT);
     let cancellable = gio::Cancellable::new();
     let task = tasks.start(
         TaskKind::MetadataFetch,

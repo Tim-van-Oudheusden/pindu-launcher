@@ -92,8 +92,7 @@ pub async fn fetch_image(address: &str) -> Result<PickedImage, String> {
     if !matches!(uri.scheme().as_str(), "http" | "https") {
         return Err("only web addresses (http or https) can be used".into());
     }
-    let session = soup::Session::new();
-    session.set_user_agent(crate::config::USER_AGENT);
+    let session = crate::config::http_session(crate::config::USER_AGENT);
     let message = soup::Message::from_uri("GET", &uri);
     let input = session
         .send_future(&message, glib::Priority::DEFAULT)
