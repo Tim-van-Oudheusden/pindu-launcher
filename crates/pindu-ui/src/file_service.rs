@@ -93,7 +93,7 @@ pub async fn fetch_image(address: &str) -> Result<PickedImage, String> {
         return Err("only web addresses (http or https) can be used".into());
     }
     let session = soup::Session::new();
-    session.set_user_agent(concat!("pindu-launcher/", env!("CARGO_PKG_VERSION")));
+    session.set_user_agent(crate::config::USER_AGENT);
     let message = soup::Message::from_uri("GET", &uri);
     let input = session
         .send_future(&message, glib::Priority::DEFAULT)
