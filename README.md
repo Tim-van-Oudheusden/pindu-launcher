@@ -78,11 +78,14 @@ and behaves like the rest of GNOME.
   [ProtonDB](https://www.protondb.com) and [PCGamingWiki](https://www.pcgamingwiki.com) pages in your browser. Pindu
   launcher only passes the address on and fetches nothing from either site. In both modes the game's page also shows
   its Steam Deck rating (Verified, Playable, Unsupported or Unknown) as Steam's own files record it.
-- Covers, banners and logos come from your launchers, from your own files, or from
+- Covers, banners and logos come from your launchers, from your own image files or web addresses, or from
   [SteamGridDB](https://www.steamgriddb.com) with your own API key, which is kept in the system keyring. **Change
   Artwork** on a game's page, in both modes, pages through every SteamGridDB image of each kind.
-- **Edit…** in a game's page menu sets the game's developer, categories, release year and description. Your changes
-  survive the next import, and clearing a field brings back the launcher's value.
+- **Edit…** in a game's page menu sets the game's title, developer, categories, release year and description. Your
+  changes survive the next import, and clearing a field brings back the launcher's value. Its Artwork rows, which Add
+  Game has too, take an image file, an image from SteamGridDB or a web address. A web address must be `http` or
+  `https` and lead to the image itself (PNG, JPEG, WebP, GIF, AVIF, SVG or ICO, up to 32 MiB); the image is downloaded
+  once and kept with your library.
 - Metadata from [Wikidata](https://www.wikidata.org) is optional. Turn on **Get Metadata From Wikidata** in Preferences
   (or in Quick Access's Manage section), then choose **Refresh Metadata** in the main menu or under that switch. Pindu
   launcher looks your games up on Wikidata by their Steam app ID and keeps their developer, labelled in your language
