@@ -256,8 +256,7 @@ pub struct SteamGridDb {
 impl SteamGridDb {
     /// A client using the API key `key`.
     pub fn new(key: String) -> Self {
-        let session = soup::Session::new();
-        session.set_user_agent(crate::config::USER_AGENT);
+        let session = crate::config::http_session(crate::config::USER_AGENT);
         Self {
             key,
             session,

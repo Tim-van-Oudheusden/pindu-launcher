@@ -62,9 +62,7 @@ impl Install {
 
 thread_local! {
     static SESSION: soup::Session = {
-        let session = soup::Session::new();
-        session.set_user_agent(crate::config::USER_AGENT);
-        session
+        crate::config::http_session(crate::config::USER_AGENT)
     };
     /// The running installs by build folder.
     static RUNNING: RefCell<HashMap<String, Rc<Install>>> = RefCell::default();
