@@ -889,11 +889,18 @@ the CSS names designs can rely on.
 
 ## Building from source
 
-The build needs GTK 4.24, libadwaita 1.10, libmanette 0.2.10, blueprint-compiler, Meson and Rust 1.93 or newer. The
-`org.gnome.Sdk//51` runtime with the `rust-stable` extension provides all of them, and Fedora 45, Debian testing and
-Ubuntu 26.10 ship them too.
+The build needs GTK 4.24, libadwaita 1.10, libmanette 0.2.10, libsoup 3, SQLite, fontconfig and libseccomp (the last
+two for the glycin crate), blueprint-compiler, Meson, gettext, desktop-file-utils, AppStream (`appstreamcli`) and Rust
+1.93 or newer. The `org.gnome.Sdk//51` runtime with the `rust-stable` extension provides all of them, and Fedora 45,
+Debian testing and Ubuntu 26.10 ship them too. The package recipes name the exact packages: `BuildRequires` in
+`build-aux/rpm/pindu-launcher.spec` for Fedora, and `Build-Depends` in `build-aux/deb/debian/control` for Debian and
+Ubuntu.
 
-To run, the app also needs GStreamer's good plug-ins (`gstreamer1-plugins-good` on Fedora,
+To run, the app also needs glycin's image loaders and bubblewrap, which sandboxes them (`glycin-loaders` and
+`bubblewrap` on Fedora, Debian and Ubuntu). The app decodes every image through them, so without them no cover art
+shows.
+
+It also needs GStreamer's good plug-ins (`gstreamer1-plugins-good` on Fedora,
 `gstreamer1.0-plugins-good` on Debian and Ubuntu). Fullscreen mode's Home background is VP9 video in Matroska and the
 navigation sounds are WAV, and GTK plays both through its GStreamer backend. Without the plug-ins the background stays
 black and the sounds are silent. The Flatpak runtime and the native packages include them.
