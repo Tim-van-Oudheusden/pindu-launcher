@@ -343,10 +343,18 @@ impl LibraryService {
         });
     }
 
-    /// Applies `action` to `games` in one go and returns the games it changed, which
-    /// undoing applies the opposite action to; `None` if the store could not be changed.
+    /// Applies `action` to `games`, each with every copy of its group, in one go and
+    /// returns the copies it changed, which [`Self::undo_bulk`] takes; `None` if the store
+    /// could not be changed.
     pub async fn apply_bulk(&self, games: Vec<GameId>, action: BulkAction) -> Option<Vec<GameId>> {
         self.write(move |store| bulk::apply(store, &games, action))
+            .await
+    }
+
+    /// Undoes `action` for the copies [`Self::apply_bulk`] returned as `changed`, and
+    /// only those; `None` if the store could not be changed.
+    pub async fn undo_bulk(&self, changed: Vec<GameId>, action: BulkAction) -> Option<Vec<GameId>> {
+        self.write(move |store| bulk::undo(store, &changed, action))
             .await
     }
 
