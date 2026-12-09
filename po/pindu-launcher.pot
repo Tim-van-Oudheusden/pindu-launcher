@@ -5011,8 +5011,9 @@ msgstr ""
 #: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:32
 msgid ""
 "Store games start through their own launcher, which keeps their settings, "
-"updates and playtime. Your library works offline, and nothing leaves your "
-"computer unless you ask for artwork."
+"updates and playtime. Your library works offline. Pindu launcher goes online "
+"only for the artwork, game details and Proton builds you ask for, and, in the "
+"native packages, to find and install games and stores from Flathub."
 msgstr ""
 
 #: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:58
