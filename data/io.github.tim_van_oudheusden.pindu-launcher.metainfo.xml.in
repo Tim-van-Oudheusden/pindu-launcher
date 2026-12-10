@@ -88,9 +88,9 @@
   </supports>
 
   <releases>
-    <release version="0.7.0~rc5" type="development" date="2026-11-27">
+    <release version="0.7.0" date="2026-12-10">
       <description>
-        <p>Quick Access is split into six sections, the menu drawer has a power dock, fullscreen Home shows your games by category, a new console is led through its first set-up, Steam's Big Picture and first start fit into fullscreen mode, and Get Games finds and installs games from Flathub.</p>
+        <p>Quick Access is split into six sections, the menu drawer has a power dock, fullscreen Home shows your games by category, a new console is led through its first set-up, Steam's Big Picture and first start fit into fullscreen mode, Get Games finds and installs games from Flathub, and Add Game now supports Flatpak apps with custom launch arguments.</p>
         <ul>
           <li>Quick Access has six sections that LB and RB switch between: Quick, Notifications, Design, Controller, System and Manage. Each setting now sits in the section it belongs to</li>
           <li>Quick Access's Quick section has tiles for Sound Output, Bluetooth, Network, Surprise Me, Refresh Library and Add a Game, plus a card for what the page underneath offers</li>
@@ -123,6 +123,11 @@
           <li>Add a Store's progress bar now moves while a store installs</li>
           <li>A game added by hand whose art cannot be saved is no longer added twice, once without its art</li>
           <li>Preferences refuses an external importer that claims the ID of a source Pindu reads itself</li>
+          <li>For external importer authors: protocol 0 ships as an experimental version, with launch kind none and the compatibility policy</li>
+          <li>Add Game now supports Flatpak apps in both the desktop dialog and fullscreen mode: pick an installed Flatpak or enter an app ID, choose Automatic, User or System installation, and pass extra launch arguments</li>
+          <li>Bulk actions in selection mode now apply to every copy of a grouped game</li>
+          <li>Games wait to start while a save snapshot is being restored, and a running game is not started a second time</li>
+          <li>Downloaded artwork and SteamGridDB images check response headers and size limits, and stalled network requests time out</li>
           <li>Fixed a crash in sessions without an accessibility bus</li>
           <li>Updated translations</li>
         </ul>

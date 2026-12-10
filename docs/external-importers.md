@@ -430,7 +430,7 @@ their release when it is tagged ([Releasing](releasing.md)).
 
 | Release | Protocol | Change |
 | --- | --- | --- |
-| Unreleased | `0` | Both shells' Sources lists mark a helper on a deprecated protocol version "Outdated" (#850); none can be while Pindu speaks only `0` |
-| Unreleased | `0` | The compatibility policy (#826). A helper Pindu cannot run because of its version is told whether it needs a newer Pindu or an update from its author |
-| Unreleased | `0` | Addition: launch kind `none`, a game that is listed and cannot be started. The first bundled helper, Bottles' `pindu-import-bottles` (#834) |
-| Unreleased | `0` | Protocol `0` adopted (#547): manifests, probe and import (#831), the Sources lists (#832), installing from Preferences (#833) |
+| 0.7.0 | `0` | Both shells' Sources lists mark a helper on a deprecated protocol version "Outdated" (#850); none can be while Pindu speaks only `0` |
+| 0.7.0 | `0` | The compatibility policy (#826). A helper Pindu cannot run because of its version is told whether it needs a newer Pindu or an update from its author |
+| 0.7.0 | `0` | Addition: launch kind `none`, a game that is listed and cannot be started. The first bundled helper, Bottles' `pindu-import-bottles` (#834) |
+| 0.7.0 | `0` | Protocol `0` adopted (#547): manifests, probe and import (#831), the Sources lists (#832), installing from Preferences (#833) |
