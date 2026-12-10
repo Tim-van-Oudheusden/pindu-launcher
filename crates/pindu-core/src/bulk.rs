@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use crate::game_groups;
 use crate::model::{Collection, Game, GameId};
 use crate::store::{self, Store};
 
@@ -145,10 +146,52 @@ impl Selection {
     }
 }
 
-/// Applies `action` to `games` in one transaction and returns the games it changed, in
-/// the order given: games already as the action leaves them, or no longer stored, are
-/// left out, so undoing touches only what the action did.
+/// Applies `action` to `games`, each with every copy of its group, in one transaction and
+/// returns the copies it changed, in the order given: copies already as the action leaves
+/// them, or no longer stored, are left out, so [`undo`] touches only what the action did.
+///
+/// A group's tile folds favourite, hidden and collections from all its copies, so the
+/// action is written to each of them, as a single game's menu writes it.
 pub fn apply(store: &Store, games: &[GameId], action: BulkAction) -> store::Result<Vec<GameId>> {
+    store.in_transaction(|store| {
+        let mut copies = Vec::new();
+        let mut seen = HashSet::new();
+        for game in games {
+            for copy in game_groups::copies_of(store, game)? {
+                if seen.insert(copy.clone()) {
+                    copies.push(copy);
+                }
+            }
+        }
+        apply_to_copies(store, &copies, action)
+    })
+}
+
+/// Undoes `action`, for which [`apply`] returned `changed`: applies the opposite action
+/// to those copies only, in one transaction, and not to the rest of their groups, which
+/// the action left as they were. Returns the copies it changed.
+pub fn undo(store: &Store, changed: &[GameId], action: BulkAction) -> store::Result<Vec<GameId>> {
+    apply_to_copies(store, changed, action.undone())
+}
+
+/// How many selected games the copies [`apply`] changed belong to; each of `selected` is
+/// one selected game's copies. A grouped game counts once however many of its copies
+/// changed, so a toast counts the games the user selected, not their copies.
+pub fn changed_games(selected: &[Vec<GameId>], changed: &[GameId]) -> usize {
+    selected
+        .iter()
+        .filter(|copies| copies.iter().any(|copy| changed.contains(copy)))
+        .count()
+}
+
+/// Applies `action` to exactly `games`, without their groups' other copies, in one
+/// transaction (joining one already open) and returns the games it changed, in the order
+/// given.
+fn apply_to_copies(
+    store: &Store,
+    games: &[GameId],
+    action: BulkAction,
+) -> store::Result<Vec<GameId>> {
     store.in_transaction(|store| {
         let members: HashSet<GameId> = match action {
             BulkAction::AddToCollection(collection)
@@ -281,6 +324,69 @@ mod tests {
 
         assert!(!store.game(&id("570")).unwrap().unwrap().hidden);
         assert!(store.game(&id("400")).unwrap().unwrap().hidden);
+    }
+
+    #[test]
+    fn hiding_one_copy_of_a_grouped_game_hides_every_copy() {
+        let (_dir, store) = temp_store();
+        store.create_group(&[id("570"), id("620")]).unwrap();
+
+        let mut changed = apply(&store, &[id("570")], BulkAction::Hide).unwrap();
+
+        changed.sort();
+        assert_eq!(changed, [id("570"), id("620")]);
+        assert!(store.game(&id("570")).unwrap().unwrap().hidden);
+        assert!(store.game(&id("620")).unwrap().unwrap().hidden);
+        assert!(!store.game(&id("400")).unwrap().unwrap().hidden);
+    }
+
+    #[test]
+    fn selecting_two_copies_of_one_group_changes_each_copy_once() {
+        let (_dir, store) = temp_store();
+        let puzzles = store.create_collection("Puzzles").unwrap();
+        store.create_group(&[id("620"), id("400")]).unwrap();
+
+        let mut changed = apply(
+            &store,
+            &[id("620"), id("400")],
+            BulkAction::AddToCollection(puzzles.id),
+        )
+        .unwrap();
+
+        changed.sort();
+        assert_eq!(changed, [id("400"), id("620")]);
+        assert_eq!(
+            store.collection_members(puzzles.id).unwrap(),
+            [id("400"), id("620")]
+        );
+    }
+
+    #[test]
+    fn undoing_a_grouped_favourite_leaves_the_copy_that_already_was_one() {
+        let (_dir, store) = temp_store();
+        store.create_group(&[id("570"), id("400")]).unwrap();
+        let mut portal = store.game(&id("400")).unwrap().unwrap();
+        portal.favourite = true;
+        store.update_game(&portal).unwrap();
+
+        let changed = apply(&store, &[id("570")], BulkAction::Favourite).unwrap();
+        assert_eq!(changed, [id("570")]);
+        assert!(store.game(&id("570")).unwrap().unwrap().favourite);
+
+        let undone = undo(&store, &changed, BulkAction::Favourite).unwrap();
+
+        assert_eq!(undone, [id("570")]);
+        assert!(!store.game(&id("570")).unwrap().unwrap().favourite);
+        assert!(store.game(&id("400")).unwrap().unwrap().favourite);
+    }
+
+    #[test]
+    fn changed_games_counts_a_selected_group_once_however_many_copies_changed() {
+        let selected = [vec![id("570"), id("620")], vec![id("400")]];
+
+        assert_eq!(changed_games(&selected, &[id("570"), id("620")]), 1);
+        assert_eq!(changed_games(&selected, &[id("620"), id("400")]), 2);
+        assert_eq!(changed_games(&selected, &[]), 0);
     }
 
     fn collection(id: i64, name: &str) -> Collection {

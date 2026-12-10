@@ -8,7 +8,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
-use pindu_core::bulk::{BulkAction, Offers};
+use pindu_core::bulk::{self, BulkAction, Offers};
 use pindu_core::model::GameId;
 
 use crate::models::GameObject;
@@ -216,10 +216,22 @@ impl PinduWindow {
     /// Applies `action` to the selected games and leaves selection mode, with a toast
     /// that undoes it for the games it changed.
     fn apply_bulk(&self, action: BulkAction) {
-        let games: Vec<GameId> = self.selected_games().iter().map(GameObject::id).collect();
+        let selected = self.selected_games();
+        let games: Vec<GameId> = selected.iter().map(GameObject::id).collect();
         if games.is_empty() {
             return;
         }
+        // Each selected game's copies, so the toast counts games and not the copies the
+        // action wrote to.
+        let copies: Vec<Vec<GameId>> = selected
+            .iter()
+            .map(|game| {
+                let entry = game.entry();
+                std::iter::once(entry.game.id.clone())
+                    .chain(entry.copies.iter().map(|copy| copy.game.id.clone()))
+                    .collect()
+            })
+            .collect();
         self.imp().selection.set_active(false);
         let collection = match action {
             BulkAction::AddToCollection(id) | BulkAction::RemoveFromCollection(id) => self
@@ -242,15 +254,16 @@ impl PinduWindow {
             if changed.is_empty() {
                 return;
             }
+            let count = bulk::changed_games(&copies, &changed);
             let toast = adw::Toast::builder()
-                .title(done_title(action, changed.len(), &collection))
+                .title(done_title(action, count, &collection))
                 .button_label(gettext("_Undo"))
                 .use_markup(false)
                 .build();
             toast.connect_button_clicked(move |_| {
                 let (service, changed) = (service.clone(), changed.clone());
                 glib::spawn_future_local(async move {
-                    service.apply_bulk(changed, action.undone()).await;
+                    service.undo_bulk(changed, action).await;
                 });
             });
             window.add_toast(toast);
