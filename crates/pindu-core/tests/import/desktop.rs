@@ -393,6 +393,17 @@ fn installed_flatpaks_deduplicates_helper_entries_and_lists_both_user_and_system
         "[Desktop Entry]\nType=Application\nName=Example Game\nX-Flatpak=com.alpha.Game\n",
     )
     .unwrap();
+    // When an app only exports non-exact desktop files, the first one alphabetically wins.
+    std::fs::write(
+        user_apps.join("org.example.TwoHelpers.AHelper.desktop"),
+        "[Desktop Entry]\nType=Application\nName=First Helper\nX-Flatpak=org.example.TwoHelpers\n",
+    )
+    .unwrap();
+    std::fs::write(
+        user_apps.join("org.example.TwoHelpers.BHelper.desktop"),
+        "[Desktop Entry]\nType=Application\nName=Second Helper\nX-Flatpak=org.example.TwoHelpers\n",
+    )
+    .unwrap();
 
     let found = desktop::installed_flatpaks(&dirs);
 
@@ -417,6 +428,11 @@ fn installed_flatpaks_deduplicates_helper_entries_and_lists_both_user_and_system
                 "org.example.Game",
                 pindu_core::add_store::Installation::System,
                 "Example Game",
+            ),
+            (
+                "org.example.TwoHelpers",
+                pindu_core::add_store::Installation::User,
+                "First Helper",
             ),
         ]
     );

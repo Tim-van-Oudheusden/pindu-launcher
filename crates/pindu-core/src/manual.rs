@@ -473,7 +473,6 @@ fn launch_config(form: &ManualGame) -> Result<LaunchConfig, ManualError> {
         return Ok(LaunchConfig {
             executable: PathBuf::from(FLATPAK_COMMAND),
             arguments,
-            working_dir: None,
             ..LaunchConfig::default()
         });
     }
@@ -779,8 +778,8 @@ pub fn set_exe_icon(
     )
 }
 
-/// The largest exported icon file [`read_icon`] reads.
-const MAX_ICON_BYTES: u64 = 4 * 1024 * 1024;
+/// The largest exported icon file [`read_icon`] reads (4 MiB).
+const MAX_ICON_BYTES: u64 = 4_194_304;
 
 /// Reads a PNG or SVG icon file (such as an installed Flatpak's exported icon) into an
 /// [`Icon`] that [`set_exe_icon`] can store; `None` when the file is missing, unreadable,
@@ -1528,13 +1527,20 @@ mod tests {
 
         // Non-Flatpak configs (and non-`run` or invalid-ID flatpak commands) expose their
         // whole argument list.
-        for args in [vec!["list".into()], vec!["run".into(), "not-an-id".into()]] {
-            let not_run = LaunchConfig {
-                executable: PathBuf::from("flatpak"),
+        for (exe, args) in [
+            ("flatpak", vec!["list".into(), "org.example.Game".into()]),
+            ("flatpak", vec!["run".into(), "not-an-id".into()]),
+            (
+                "/games/Celeste/Celeste",
+                vec!["run".into(), "org.example.Game".into()],
+            ),
+        ] {
+            let other = LaunchConfig {
+                executable: PathBuf::from(exe),
                 arguments: args.clone(),
                 ..LaunchConfig::default()
             };
-            assert_eq!(editable_arguments(&not_run), args.as_slice());
+            assert_eq!(editable_arguments(&other), args.as_slice());
         }
         let mut native = LaunchConfig {
             executable: PathBuf::from("/games/Celeste/Celeste"),
@@ -1667,13 +1673,14 @@ mod tests {
         std::fs::write(&svg, b"<svg/>").unwrap();
         std::fs::write(&other, b"text").unwrap();
         std::fs::create_dir(&folder).unwrap();
+        const FOUR_MIB: u64 = 4_194_304;
         std::fs::File::create(&at_limit)
             .unwrap()
-            .set_len(MAX_ICON_BYTES)
+            .set_len(FOUR_MIB)
             .unwrap();
         std::fs::File::create(&over_limit)
             .unwrap()
-            .set_len(MAX_ICON_BYTES + 1)
+            .set_len(FOUR_MIB + 1)
             .unwrap();
 
         assert_eq!(
@@ -1692,7 +1699,7 @@ mod tests {
         );
         assert_eq!(
             read_icon(&at_limit).map(|icon| icon.bytes.len()),
-            Some(MAX_ICON_BYTES as usize)
+            Some(FOUR_MIB as usize)
         );
         assert_eq!(read_icon(&over_limit), None);
         assert_eq!(read_icon(&folder), None);
