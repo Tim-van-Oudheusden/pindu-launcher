@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::add_store::Installation;
+use crate::get_games::is_app_id;
 use crate::metadata::{self, Metadata};
 use crate::model::{
     ArtLayout, ArtOrigin, Artwork, Game, GameId, LaunchConfig, LaunchKind, Platform, Source,
@@ -49,6 +51,18 @@ pub struct ManualGame {
     pub host: bool,
     /// Set for a Windows game, run through umu and Proton.
     pub windows: Option<WindowsOptions>,
+    /// Set for a Flatpak game, run on the host through `flatpak run`.
+    pub flatpak: Option<FlatpakOptions>,
+}
+
+/// How a Flatpak game added by hand runs.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FlatpakOptions {
+    /// The Flatpak app ID, such as `org.example.Game`.
+    pub app_id: String,
+    /// The Flatpak installation to pass (`--user` or `--system`), or `None` to let
+    /// `flatpak run` pick (user first, then system).
+    pub installation: Option<Installation>,
 }
 
 /// How a Windows game added by hand runs.
@@ -113,6 +127,8 @@ pub enum ManualError {
     NoTitle,
     /// The form has no program.
     NoExecutable,
+    /// The Flatpak app ID is empty or not a valid Flatpak app ID.
+    InvalidFlatpakAppId,
     /// The arguments could not be split, and why.
     Arguments(String),
     /// The store failed, and why.
@@ -126,6 +142,7 @@ impl fmt::Display for ManualError {
         match self {
             Self::NoTitle => write!(f, "the game has no title"),
             Self::NoExecutable => write!(f, "the game has no program"),
+            Self::InvalidFlatpakAppId => write!(f, "the Flatpak app ID is not valid"),
             Self::Arguments(error) => write!(f, "the arguments are not valid: {error}"),
             Self::Store(error) | Self::Io(error) => write!(f, "{error}"),
         }
@@ -157,7 +174,7 @@ pub fn add_game(
     let mut config = launch_config(form)?;
     let id = GameId::new(Source::Manual, &new_native_id(&form.title));
     set_runner(&mut config, form, || defaults.prefixes.join(id.native_id()));
-    if form.windows.is_some() {
+    if form.flatpak.is_none() && form.windows.is_some() {
         config.mangohud = defaults.mangohud;
         config.gamemode = defaults.gamemode;
     }
@@ -306,6 +323,20 @@ pub fn read_game(store: &Store, id: &GameId) -> Result<Option<ManualGame>, Manua
     let (Some(game), Some(config)) = (store.game(id)?, store.launch_config(id)?) else {
         return Ok(None);
     };
+    if game.launch_kind == LaunchKind::HostCommand
+        && let Some((flatpak, extra_start)) = parse_flatpak_launch(&config)
+    {
+        return Ok(Some(ManualGame {
+            title: game.title,
+            folder: PathBuf::new(),
+            executable: String::new(),
+            arguments: join_arguments(&config.arguments[extra_start..]),
+            working_dir: String::new(),
+            host: false,
+            windows: None,
+            flatpak: Some(flatpak),
+        }));
+    }
     let folder = game.install_path.unwrap_or_default();
     let relative = |path: &Path| {
         path.strip_prefix(&folder)
@@ -329,11 +360,18 @@ pub fn read_game(store: &Store, id: &GameId) -> Result<Option<ManualGame>, Manua
         folder,
         host: game.launch_kind == LaunchKind::HostCommand,
         windows,
+        flatpak: None,
     }))
 }
 
 fn describe(game: &mut Game, form: &ManualGame) {
     game.installed = true;
+    if form.flatpak.is_some() {
+        game.launch_kind = LaunchKind::HostCommand;
+        game.platform = Some(Platform::Linux);
+        game.install_path = None;
+        return;
+    }
     (game.launch_kind, game.platform) = match (&form.windows, form.host) {
         (Some(_), _) => (LaunchKind::Proton, Some(Platform::Windows)),
         (None, true) => (LaunchKind::HostCommand, Some(Platform::Linux)),
@@ -343,12 +381,17 @@ fn describe(game: &mut Game, form: &ManualGame) {
 }
 
 /// Sets the Proton build and prefix of a Windows game, `default_prefix` when the form
-/// names none; native games have neither.
+/// names none; native and Flatpak games have neither.
 fn set_runner(
     config: &mut LaunchConfig,
     form: &ManualGame,
     default_prefix: impl FnOnce() -> PathBuf,
 ) {
+    if form.flatpak.is_some() {
+        config.proton_version = None;
+        config.prefix_path = None;
+        return;
+    }
     (config.proton_version, config.prefix_path) = match &form.windows {
         Some(windows) => (
             windows.proton_version.clone(),
@@ -358,9 +401,80 @@ fn set_runner(
     };
 }
 
+/// The command that runs a Flatpak game on the host.
+const FLATPAK_COMMAND: &str = "flatpak";
+
+/// Recognises a `flatpak run [--user|--system] <app_id> [args…]` launch config, returning
+/// its Flatpak options and the index in `config.arguments` where the extra arguments start.
+fn parse_flatpak_launch(config: &LaunchConfig) -> Option<(FlatpakOptions, usize)> {
+    let is_flatpak = config.executable == Path::new(FLATPAK_COMMAND)
+        || config.executable == Path::new("/usr/bin/flatpak");
+    if !is_flatpak || config.arguments.first().map(String::as_str) != Some("run") {
+        return None;
+    }
+    let (installation, id_index) = match config.arguments.get(1).map(String::as_str) {
+        Some("--user") => (Some(Installation::User), 2),
+        Some("--system") => (Some(Installation::System), 2),
+        _ => (None, 1),
+    };
+    let app_id = config.arguments.get(id_index)?;
+    if !is_app_id(app_id) {
+        return None;
+    }
+    Some((
+        FlatpakOptions {
+            app_id: app_id.clone(),
+            installation,
+        },
+        id_index + 1,
+    ))
+}
+
+/// The launch arguments the user edits on a game's page: for a Flatpak game, only the
+/// arguments passed after its app ID (keeping `run [--user|--system] <app_id>` out of
+/// the box); for any other game, its full argument list.
+pub fn editable_arguments(config: &LaunchConfig) -> &[String] {
+    match parse_flatpak_launch(config) {
+        Some((_, extra_start)) => &config.arguments[extra_start..],
+        None => &config.arguments,
+    }
+}
+
+/// Replaces the launch arguments the user edits on a game's page, keeping a Flatpak
+/// game's `run [--user|--system] <app_id>` prefix intact.
+pub fn set_editable_arguments(config: &mut LaunchConfig, arguments: Vec<String>) {
+    match parse_flatpak_launch(config) {
+        Some((_, extra_start)) => {
+            config.arguments.truncate(extra_start);
+            config.arguments.extend(arguments);
+        }
+        None => config.arguments = arguments,
+    }
+}
+
 fn launch_config(form: &ManualGame) -> Result<LaunchConfig, ManualError> {
     if form.title.trim().is_empty() {
         return Err(ManualError::NoTitle);
+    }
+    if let Some(flatpak) = &form.flatpak {
+        let app_id = flatpak.app_id.trim();
+        if !is_app_id(app_id) {
+            return Err(ManualError::InvalidFlatpakAppId);
+        }
+        let extra = split_arguments(&form.arguments).map_err(ManualError::Arguments)?;
+        let mut arguments = vec!["run".to_owned()];
+        match flatpak.installation {
+            Some(Installation::User) => arguments.push("--user".to_owned()),
+            Some(Installation::System) => arguments.push("--system".to_owned()),
+            None => {}
+        }
+        arguments.push(app_id.to_owned());
+        arguments.extend(extra);
+        return Ok(LaunchConfig {
+            executable: PathBuf::from(FLATPAK_COMMAND),
+            arguments,
+            ..LaunchConfig::default()
+        });
     }
     if form.executable.trim().is_empty() {
         return Err(ManualError::NoExecutable);
@@ -645,8 +759,8 @@ pub fn set_steamgriddb_art(
     )
 }
 
-/// Stores the icon a Windows game's program carries as the game's own icon, beside user
-/// art in `art_dir`.
+/// Stores the icon a Windows game's program or a Flatpak app carries as the game's own
+/// icon, beside user art in `art_dir`.
 pub fn set_exe_icon(
     store: &Store,
     art_dir: &Path,
@@ -662,6 +776,29 @@ pub fn set_exe_icon(
         icon.extension,
         &icon.bytes,
     )
+}
+
+/// The largest exported icon file [`read_icon`] reads (4 MiB).
+const MAX_ICON_BYTES: u64 = 4_194_304;
+
+/// Reads a PNG or SVG icon file (such as an installed Flatpak's exported icon) into an
+/// [`Icon`] that [`set_exe_icon`] can store; `None` when the file is missing, unreadable,
+/// larger than 4 MiB or neither PNG nor SVG.
+pub fn read_icon(path: &Path) -> Option<Icon> {
+    let ext = path.extension()?.to_str()?;
+    let extension = if ext.eq_ignore_ascii_case("png") {
+        "png"
+    } else if ext.eq_ignore_ascii_case("svg") {
+        "svg"
+    } else {
+        return None;
+    };
+    let meta = std::fs::metadata(path).ok()?;
+    if !meta.is_file() || meta.len() > MAX_ICON_BYTES {
+        return None;
+    }
+    let bytes = std::fs::read(path).ok()?;
+    Some(Icon { bytes, extension })
 }
 
 fn store_art(
@@ -751,6 +888,7 @@ mod tests {
             working_dir: String::new(),
             host: false,
             windows: None,
+            flatpak: None,
         }
     }
 
@@ -1287,5 +1425,330 @@ mod tests {
         );
         let shown = metadata::resolve(&store.metadata_values(id).unwrap());
         assert_eq!(shown.developer.as_deref(), Some("Maddy Makes Games"));
+    }
+
+    #[test]
+    fn adding_a_flatpak_game_runs_flatpak_with_its_installation_and_extra_arguments() {
+        let (_dir, store) = temp_store();
+        let flatpak = ManualGame {
+            title: "Xmemlauncher".into(),
+            folder: PathBuf::new(),
+            executable: String::new(),
+            arguments: "--play \"--profile my save\"".into(),
+            working_dir: String::new(),
+            host: false,
+            windows: None,
+            flatpak: Some(FlatpakOptions {
+                app_id: "io.github.tim_van_oudheusden.Xmemlauncher".into(),
+                installation: Some(crate::add_store::Installation::User),
+            }),
+        };
+
+        let id = add_game(&store, &flatpak, &defaults(), 100).unwrap();
+
+        let game = store.game(&id).unwrap().unwrap();
+        assert_eq!(game.title, "Xmemlauncher");
+        assert_eq!(game.launch_kind, LaunchKind::HostCommand);
+        assert_eq!(game.platform, Some(Platform::Linux));
+        assert!(game.installed);
+        assert_eq!(game.install_path, None);
+        let config = store.launch_config(&id).unwrap().unwrap();
+        assert_eq!(config.executable, Path::new("flatpak"));
+        assert_eq!(
+            config.arguments,
+            [
+                "run",
+                "--user",
+                "io.github.tim_van_oudheusden.Xmemlauncher",
+                "--play",
+                "--profile my save",
+            ]
+        );
+        assert_eq!(config.working_dir, None);
+        assert_eq!(
+            read_game(&store, &id).unwrap(),
+            Some(ManualGame {
+                arguments: "--play '--profile my save'".into(),
+                ..flatpak
+            })
+        );
+    }
+
+    #[test]
+    fn editable_arguments_keeps_the_flatpak_run_prefix_and_edits_only_what_follows_the_app_id() {
+        let mut config = LaunchConfig {
+            executable: PathBuf::from("flatpak"),
+            arguments: vec![
+                "run".into(),
+                "--user".into(),
+                "io.github.tim_van_oudheusden.Xmemlauncher".into(),
+                "--play".into(),
+            ],
+            ..LaunchConfig::default()
+        };
+
+        assert_eq!(editable_arguments(&config), ["--play"]);
+        set_editable_arguments(&mut config, vec!["--play".into(), "--fullscreen".into()]);
+        assert_eq!(
+            config.arguments,
+            [
+                "run",
+                "--user",
+                "io.github.tim_van_oudheusden.Xmemlauncher",
+                "--play",
+                "--fullscreen",
+            ]
+        );
+        // `/usr/bin/flatpak` and `--system` or automatic installations work the same way.
+        let mut system = LaunchConfig {
+            executable: PathBuf::from("/usr/bin/flatpak"),
+            arguments: vec![
+                "run".into(),
+                "--system".into(),
+                "org.example.Game".into(),
+                "--fast".into(),
+            ],
+            ..LaunchConfig::default()
+        };
+        assert_eq!(editable_arguments(&system), ["--fast"]);
+        set_editable_arguments(&mut system, vec!["--safe".into()]);
+        assert_eq!(
+            system.arguments,
+            ["run", "--system", "org.example.Game", "--safe"]
+        );
+        let mut auto = LaunchConfig {
+            executable: PathBuf::from("flatpak"),
+            arguments: vec!["run".into(), "org.example.Game".into(), "--hi".into()],
+            ..LaunchConfig::default()
+        };
+        assert_eq!(editable_arguments(&auto), ["--hi"]);
+        set_editable_arguments(&mut auto, vec![]);
+        assert_eq!(auto.arguments, ["run", "org.example.Game"]);
+
+        // Non-Flatpak configs (and non-`run` or invalid-ID flatpak commands) expose their
+        // whole argument list.
+        for (exe, args) in [
+            ("flatpak", vec!["list".into(), "org.example.Game".into()]),
+            ("flatpak", vec!["run".into(), "not-an-id".into()]),
+            (
+                "/games/Celeste/Celeste",
+                vec!["run".into(), "org.example.Game".into()],
+            ),
+        ] {
+            let other = LaunchConfig {
+                executable: PathBuf::from(exe),
+                arguments: args.clone(),
+                ..LaunchConfig::default()
+            };
+            assert_eq!(editable_arguments(&other), args.as_slice());
+        }
+        let mut native = LaunchConfig {
+            executable: PathBuf::from("/games/Celeste/Celeste"),
+            arguments: vec!["--windowed".into()],
+            ..LaunchConfig::default()
+        };
+        assert_eq!(editable_arguments(&native), ["--windowed"]);
+        set_editable_arguments(&mut native, vec!["--fullscreen".into()]);
+        assert_eq!(native.arguments, ["--fullscreen"]);
+    }
+
+    #[test]
+    fn a_flatpak_game_needs_a_valid_app_id_and_supports_automatic_and_system_installations() {
+        let (_dir, store) = temp_store();
+        let make = |app_id: &str, installation| ManualGame {
+            title: "Example".into(),
+            folder: PathBuf::new(),
+            executable: String::new(),
+            arguments: String::new(),
+            working_dir: String::new(),
+            host: false,
+            windows: None,
+            flatpak: Some(FlatpakOptions {
+                app_id: app_id.into(),
+                installation,
+            }),
+        };
+
+        assert_eq!(
+            ManualError::InvalidFlatpakAppId.to_string(),
+            "the Flatpak app ID is not valid"
+        );
+        for bad in ["", "   ", "not-an-id", "two.parts", "org.example.-bad"] {
+            assert_eq!(
+                add_game(&store, &make(bad, None), &defaults(), 1),
+                Err(ManualError::InvalidFlatpakAppId),
+                "{bad:?}"
+            );
+        }
+
+        let with_tools = Defaults {
+            mangohud: true,
+            gamemode: true,
+            ..defaults()
+        };
+        let auto = add_game(
+            &store,
+            &ManualGame {
+                windows: Some(WindowsOptions::default()),
+                ..make("org.example.Auto", None)
+            },
+            &with_tools,
+            1,
+        )
+        .unwrap();
+        let auto_config = store.launch_config(&auto).unwrap().unwrap();
+        assert_eq!(auto_config.arguments, ["run", "org.example.Auto"]);
+        assert!(!auto_config.mangohud && !auto_config.gamemode);
+        assert_eq!(
+            read_game(&store, &auto).unwrap(),
+            Some(make("org.example.Auto", None))
+        );
+
+        let system = add_game(
+            &store,
+            &make("org.example.Sys", Some(Installation::System)),
+            &defaults(),
+            1,
+        )
+        .unwrap();
+        assert_eq!(
+            store.launch_config(&system).unwrap().unwrap().arguments,
+            ["run", "--system", "org.example.Sys"]
+        );
+        assert_eq!(
+            read_game(&store, &system).unwrap(),
+            Some(make("org.example.Sys", Some(Installation::System)))
+        );
+        // Editing a Flatpak game keeps options set elsewhere and can switch to Native or Windows.
+        let mut config = store.launch_config(&auto).unwrap().unwrap();
+        config.gamemode = true;
+        store.set_launch_config(&auto, &config).unwrap();
+        update_game(
+            &store,
+            &auto,
+            &ManualGame {
+                arguments: "--fast".into(),
+                ..make("org.example.Auto", Some(Installation::User))
+            },
+            Path::new(PREFIXES),
+        )
+        .unwrap();
+        let edited = store.launch_config(&auto).unwrap().unwrap();
+        assert_eq!(
+            edited.arguments,
+            ["run", "--user", "org.example.Auto", "--fast"]
+        );
+        assert!(edited.gamemode);
+
+        // Switching a Windows game to Flatpak clears Proton and prefix.
+        let win = add_game(&store, &windows_form(), &defaults(), 1).unwrap();
+        update_game(
+            &store,
+            &win,
+            &make("org.example.Moved", None),
+            Path::new(PREFIXES),
+        )
+        .unwrap();
+        let moved = store.game(&win).unwrap().unwrap();
+        assert_eq!(moved.launch_kind, LaunchKind::HostCommand);
+        assert_eq!(moved.platform, Some(Platform::Linux));
+        assert_eq!(moved.install_path, None);
+        let moved_config = store.launch_config(&win).unwrap().unwrap();
+        assert_eq!(
+            (moved_config.proton_version, moved_config.prefix_path),
+            (None, None)
+        );
+    }
+
+    #[test]
+    fn read_icon_reads_png_and_svg_files_and_ignores_others() {
+        let dir = tempfile::tempdir().unwrap();
+        let png = dir.path().join("app.png");
+        let svg = dir.path().join("app.SVG");
+        let other = dir.path().join("app.txt");
+        let folder = dir.path().join("folder.png");
+        let at_limit = dir.path().join("limit.png");
+        let over_limit = dir.path().join("huge.png");
+        std::fs::write(&png, b"\x89PNG").unwrap();
+        std::fs::write(&svg, b"<svg/>").unwrap();
+        std::fs::write(&other, b"text").unwrap();
+        std::fs::create_dir(&folder).unwrap();
+        const FOUR_MIB: u64 = 4_194_304;
+        std::fs::File::create(&at_limit)
+            .unwrap()
+            .set_len(FOUR_MIB)
+            .unwrap();
+        std::fs::File::create(&over_limit)
+            .unwrap()
+            .set_len(FOUR_MIB + 1)
+            .unwrap();
+
+        assert_eq!(
+            read_icon(&png),
+            Some(Icon {
+                bytes: b"\x89PNG".to_vec(),
+                extension: "png",
+            })
+        );
+        assert_eq!(
+            read_icon(&svg),
+            Some(Icon {
+                bytes: b"<svg/>".to_vec(),
+                extension: "svg",
+            })
+        );
+        assert_eq!(
+            read_icon(&at_limit).map(|icon| icon.bytes.len()),
+            Some(FOUR_MIB as usize)
+        );
+        assert_eq!(read_icon(&over_limit), None);
+        assert_eq!(read_icon(&folder), None);
+        assert_eq!(read_icon(&other), None);
+        assert_eq!(read_icon(&dir.path().join("missing.png")), None);
+    }
+
+    #[test]
+    fn a_flatpak_game_launches_on_the_host_and_round_trips_through_a_backup() {
+        let (_dir, store) = temp_store();
+        let flatpak = ManualGame {
+            title: "Xmemlauncher".into(),
+            folder: PathBuf::new(),
+            executable: String::new(),
+            arguments: "--play".into(),
+            working_dir: String::new(),
+            host: false,
+            windows: None,
+            flatpak: Some(FlatpakOptions {
+                app_id: "io.github.tim_van_oudheusden.Xmemlauncher".into(),
+                installation: Some(Installation::User),
+            }),
+        };
+        let id = add_game(&store, &flatpak, &defaults(), 100).unwrap();
+
+        let game = store.game(&id).unwrap().unwrap();
+        let config = store.launch_config(&id).unwrap().unwrap();
+        let Some(crate::launch::Route::HostSpawn(command)) =
+            crate::launch::route(&game, Some(&config))
+        else {
+            panic!("expected a host spawn route for a Flatpak game");
+        };
+        assert_eq!(
+            command.argv,
+            [
+                "flatpak",
+                "run",
+                "--user",
+                "io.github.tim_van_oudheusden.Xmemlauncher",
+                "--play",
+            ]
+        );
+        assert!(crate::launch::tracks_sessions(&game));
+        assert!(crate::permissions::needs_host_spawn(game.launch_kind));
+
+        let exported = crate::backup::export(&store, 200).unwrap();
+        let (_dir2, restored) = temp_store();
+        let summary = crate::backup::import(&restored, &exported).unwrap();
+        assert_eq!(summary.manual_games, 1);
+        assert_eq!(read_game(&restored, &id).unwrap(), Some(flatpak));
     }
 }

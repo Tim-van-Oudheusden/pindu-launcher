@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pindu-launcher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 02:01+0100\n"
+"POT-Creation-Date: 2026-12-10 05:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,7 +92,7 @@ msgid ""
 "the library."
 msgstr ""
 
-#: crates/pindu-ui/src/add_store.rs:492 data/ui/get_games_page.blp:130
+#: crates/pindu-ui/src/add_store.rs:492 data/ui/get_games_page.blp:141
 msgid "Try Again"
 msgstr ""
 
@@ -127,7 +127,7 @@ msgstr ""
 #: crates/pindu-ui/src/fullscreen_proton_downloads.rs:469
 #: crates/pindu-ui/src/game_page.rs:988
 #: crates/pindu-ui/src/get_games_app_page.rs:235
-#: crates/pindu-ui/src/get_games_page.rs:535
+#: crates/pindu-ui/src/get_games_page.rs:555
 #: crates/pindu-ui/src/group_actions.rs:69
 #: crates/pindu-ui/src/health_page.rs:187 crates/pindu-ui/src/home_page.rs:159
 #: crates/pindu-ui/src/proton_downloads_page.rs:336
@@ -180,15 +180,15 @@ msgid ""
 "Check the network connection, then try again."
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:163
+#: crates/pindu-ui/src/application.rs:162
 msgid "Start a game by its ID, without opening the window"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:171
+#: crates/pindu-ui/src/application.rs:170
 msgid "Open the window in fullscreen mode"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:179
+#: crates/pindu-ui/src/application.rs:178
 msgid "Run as the client of a gamescope-session-plus session"
 msgstr ""
 
@@ -279,7 +279,7 @@ msgstr ""
 msgid "Could not import the backup: {error}"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1254
+#: crates/pindu-ui/src/application.rs:1246
 #: data/gamescope-session/gamescope-session-pindu.desktop.in:2
 #: data/io.github.tim_van_oudheusden.pindu-launcher.desktop.in:2
 #: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:7
@@ -288,75 +288,75 @@ msgid "Pindu launcher"
 msgstr ""
 
 #. Translators: Replace "translator-credits" with your name/username, and optionally an email or URL.
-#: crates/pindu-ui/src/application.rs:1262
+#: crates/pindu-ui/src/application.rs:1254
 msgid "translator-credits"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1268
+#: crates/pindu-ui/src/application.rs:1260
 msgid "Launcher Icons"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1312
+#: crates/pindu-ui/src/application.rs:1304
 #, rust-format
 msgid "Added artwork for one game"
 msgid_plural "Added artwork for {count} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/application.rs:1317
+#: crates/pindu-ui/src/application.rs:1309
 msgid "No new artwork found"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1318
+#: crates/pindu-ui/src/application.rs:1310
 msgid "SteamGridDB did not accept the key"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1319
+#: crates/pindu-ui/src/application.rs:1311
 msgid "Could not reach SteamGridDB"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1327
+#: crates/pindu-ui/src/application.rs:1319
 #, rust-format
 msgid "Updated metadata for one game"
 msgid_plural "Updated metadata for {count} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/application.rs:1332
+#: crates/pindu-ui/src/application.rs:1324
 msgid "Wikidata has no metadata for these games"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1334
+#: crates/pindu-ui/src/application.rs:1326
 msgid "No game has a Steam app ID to look up on Wikidata"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1336
+#: crates/pindu-ui/src/application.rs:1328
 msgid "Could not reach Wikidata"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1354
+#: crates/pindu-ui/src/application.rs:1346
 msgid "Nothing new to restore"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1356
+#: crates/pindu-ui/src/application.rs:1348
 msgid "Backup restored"
 msgstr ""
 
-#: crates/pindu-ui/src/application.rs:1362
+#: crates/pindu-ui/src/application.rs:1354
 #, rust-format
 msgid "one game in it is not in this library"
 msgid_plural "{count} games in it are not in this library"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/application.rs:1372
+#: crates/pindu-ui/src/application.rs:1364
 #, rust-format
 msgid "one group of copies in it was skipped"
 msgid_plural "{count} groups of copies in it were skipped"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/application.rs:1380
+#: crates/pindu-ui/src/application.rs:1372
 #, rust-format
 msgid "{result}; {note}"
 msgstr ""
@@ -367,7 +367,7 @@ msgid "Choose {kind}"
 msgstr ""
 
 #: crates/pindu-ui/src/artwork_dialog.rs:458
-#: crates/pindu-ui/src/game_dialog.rs:971
+#: crates/pindu-ui/src/game_dialog.rs:1255
 msgid "Your image"
 msgstr ""
 
@@ -426,12 +426,12 @@ msgid "{kind} changed"
 msgstr ""
 
 #: crates/pindu-ui/src/artwork_dialog.rs:830
-#: crates/pindu-ui/src/game_dialog.rs:859
+#: crates/pindu-ui/src/game_dialog.rs:1143
 msgid "Images"
 msgstr ""
 
 #: crates/pindu-ui/src/artwork_dialog.rs:835
-#: crates/pindu-ui/src/game_dialog.rs:864
+#: crates/pindu-ui/src/game_dialog.rs:1148
 msgid "Choose an Image"
 msgstr ""
 
@@ -467,15 +467,15 @@ msgstr ""
 msgid "The Key Was Not Saved"
 msgstr ""
 
-#: crates/pindu-ui/src/artwork_dialog.rs:1033 data/ui/game_dialog.blp:221
+#: crates/pindu-ui/src/artwork_dialog.rs:1033 data/ui/game_dialog.blp:250
 msgid "Cover"
 msgstr ""
 
-#: crates/pindu-ui/src/artwork_dialog.rs:1034 data/ui/game_dialog.blp:225
+#: crates/pindu-ui/src/artwork_dialog.rs:1034 data/ui/game_dialog.blp:254
 msgid "Banner"
 msgstr ""
 
-#: crates/pindu-ui/src/artwork_dialog.rs:1035 data/ui/game_dialog.blp:229
+#: crates/pindu-ui/src/artwork_dialog.rs:1035 data/ui/game_dialog.blp:258
 msgid "Logo"
 msgstr ""
 
@@ -547,7 +547,7 @@ msgid "Save Filter"
 msgstr ""
 
 #: crates/pindu-ui/src/collection_actions.rs:206
-#: crates/pindu-ui/src/game_dialog.rs:277
+#: crates/pindu-ui/src/game_dialog.rs:323
 msgid "_Save"
 msgstr ""
 
@@ -586,7 +586,7 @@ msgid "Not Installed"
 msgstr ""
 
 #: crates/pindu-ui/src/collection_actions.rs:259 data/ui/game_dialog.blp:45
-#: data/ui/game_dialog.blp:93 data/ui/menu_drawer.blp:46
+#: data/ui/game_dialog.blp:122 data/ui/menu_drawer.blp:46
 #: data/ui/preferences.blp:185 data/ui/quick_access.blp:2203
 #: data/ui/window.blp:394
 msgid "Windows"
@@ -637,7 +637,7 @@ msgstr ""
 
 #: crates/pindu-ui/src/collection_actions.rs:349
 #: crates/pindu-ui/src/collection_actions.rs:403
-#: crates/pindu-ui/src/selection_mode.rs:247 crates/pindu-ui/src/window.rs:1170
+#: crates/pindu-ui/src/selection_mode.rs:260 crates/pindu-ui/src/window.rs:1170
 #: crates/pindu-ui/src/window.rs:1209
 msgid "_Undo"
 msgstr ""
@@ -659,11 +659,11 @@ msgstr ""
 #: crates/pindu-ui/src/fullscreen_power.rs:208
 #: crates/pindu-ui/src/fullscreen_proton_downloads.rs:368
 #: crates/pindu-ui/src/fullscreen_system_update.rs:164
-#: crates/pindu-ui/src/game_dialog.rs:926
+#: crates/pindu-ui/src/game_dialog.rs:1210
 #: crates/pindu-ui/src/preferences.rs:797
 #: crates/pindu-ui/src/preferences.rs:843
 #: crates/pindu-ui/src/proton_downloads_page.rs:225
-#: crates/pindu-ui/src/proton_launch.rs:721
+#: crates/pindu-ui/src/proton_launch.rs:714
 #: crates/pindu-ui/src/save_snapshots_dialog.rs:475 data/ui/game_dialog.blp:16
 #: data/ui/game_page.blp:457 data/ui/secret_dialog.blp:19
 #: data/ui/steam_setup_dialog.blp:53
@@ -838,11 +838,11 @@ msgid "Your Library Is Ready"
 msgstr ""
 
 #: crates/pindu-ui/src/first_sync_summary.rs:33
-#: crates/pindu-ui/src/launch_service.rs:374
+#: crates/pindu-ui/src/launch_service.rs:408
 #: crates/pindu-ui/src/newer_library.rs:26
 #: crates/pindu-ui/src/preferences.rs:873
-#: crates/pindu-ui/src/proton_launch.rs:446
-#: crates/pindu-ui/src/proton_launch.rs:695 crates/pindu-ui/src/window.rs:1819
+#: crates/pindu-ui/src/proton_launch.rs:439
+#: crates/pindu-ui/src/proton_launch.rs:688 crates/pindu-ui/src/window.rs:1819
 msgid "_Close"
 msgstr ""
 
@@ -889,144 +889,223 @@ msgid_plural "Your fullscreen style has {count} problems"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:243
+#: crates/pindu-ui/src/fullscreen_add_game.rs:276
 msgid ""
 "Only folders this launcher can already read are listed: the Games folder, "
 "your home folder as far as it may read it, and drives the system has mounted."
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:251
+#: crates/pindu-ui/src/fullscreen_add_game.rs:284
 msgid ""
 "umu-launcher is not installed. Windows games and their installers run "
 "through it."
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:259
+#: crates/pindu-ui/src/fullscreen_add_game.rs:292
 msgid "What Do You Want to Add?"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:264
-#: crates/pindu-ui/src/game_dialog.rs:453
+#: crates/pindu-ui/src/fullscreen_add_game.rs:297
+#: crates/pindu-ui/src/game_dialog.rs:717
 msgid "Choose the Game's Folder"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:265
-#: crates/pindu-ui/src/game_dialog.rs:654
+#: crates/pindu-ui/src/fullscreen_add_game.rs:298
+#: crates/pindu-ui/src/game_dialog.rs:918
 msgid "Choose the Game's Installer"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:272
+#: crates/pindu-ui/src/fullscreen_add_game.rs:305
 msgid "No folder this launcher can read was found"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:278
+#: crates/pindu-ui/src/fullscreen_add_game.rs:311
 #: crates/pindu-ui/src/fullscreen_activity.rs:339
 msgid "Installing"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:286
+#: crates/pindu-ui/src/fullscreen_add_game.rs:319
 msgid "Choose the Game's Program"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:290
-#: crates/pindu-ui/src/game_dialog.rs:531
+#: crates/pindu-ui/src/fullscreen_add_game.rs:323
+#: crates/pindu-ui/src/game_dialog.rs:795
 msgid "No programs found in this folder"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:316
+#: crates/pindu-ui/src/fullscreen_add_game.rs:350
 msgid "Use This Folder"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:328
+#: crates/pindu-ui/src/fullscreen_add_game.rs:362
 msgid "This folder has no folders in it"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:330
+#: crates/pindu-ui/src/fullscreen_add_game.rs:364
 msgid "This folder has no folders or Windows programs in it"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:336
+#: crates/pindu-ui/src/fullscreen_add_game.rs:370
 #, rust-format
 msgid "This folder cannot be read: {error}"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:347
+#: crates/pindu-ui/src/fullscreen_add_game.rs:379
+msgid "Choose a Flatpak App"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:381
+msgid "Pick an installed Flatpak or enter an app ID by hand."
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:392
+msgid "Enter App ID…"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:393
+msgid "Type a Flatpak app ID, such as org.example.Game"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:413
 msgid "Add the Game"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:349
-#: crates/pindu-ui/src/fullscreen_add_game.rs:489 data/ui/game_dialog.blp:77
-#: data/ui/game_dialog.blp:172 data/ui/window.blp:509
+#: crates/pindu-ui/src/fullscreen_add_game.rs:415
+#: crates/pindu-ui/src/fullscreen_add_game.rs:721 data/ui/game_dialog.blp:106
+#: data/ui/game_dialog.blp:201 data/ui/window.blp:509
 msgid "Title"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:355 data/ui/game_dialog.blp:70
+#: crates/pindu-ui/src/fullscreen_add_game.rs:423
+#: crates/pindu-ui/src/fullscreen_add_game.rs:627 data/ui/game_dialog.blp:86
+msgid "Flatpak App ID"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:429 data/ui/game_dialog.blp:92
+msgid "Installation"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:436
+#: crates/pindu-ui/src/game_dialog.rs:1256
+msgid "None"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:441
+#: crates/pindu-ui/src/fullscreen_add_game.rs:696 data/ui/game_dialog.blp:111
+#: data/ui/game_page.blp:359
+msgid "Arguments"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:455 data/ui/game_dialog.blp:71
 msgid "Program"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:490
+#: crates/pindu-ui/src/fullscreen_add_game.rs:628
+msgid "Enter the Flatpak app ID, such as org.example.Game."
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:637
+msgid "Enter a valid Flatpak app ID, such as org.example.Game"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:697
+msgid "Optional arguments passed after the Flatpak app ID, such as --play."
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:722
 msgid "The game's name, as the library shows it."
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:558
-#: crates/pindu-ui/src/game_dialog.rs:723
+#: crates/pindu-ui/src/fullscreen_add_game.rs:790
+#: crates/pindu-ui/src/game_dialog.rs:987
 msgid "Installed. Pick the game's program."
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:563
-#: crates/pindu-ui/src/game_dialog.rs:727
+#: crates/pindu-ui/src/fullscreen_add_game.rs:795
+#: crates/pindu-ui/src/game_dialog.rs:991
 msgid "The installer added no programs. Choose the game's folder instead."
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:619
-#: crates/pindu-ui/src/game_dialog.rs:1013
+#: crates/pindu-ui/src/fullscreen_add_game.rs:876
+#: crates/pindu-ui/src/game_dialog.rs:1310
 #, rust-format
 msgid "Added “{title}”"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:625
+#: crates/pindu-ui/src/fullscreen_add_game.rs:882
 msgid "The game could not be added"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:659
+#: crates/pindu-ui/src/fullscreen_add_game.rs:916
 msgid "Native Game"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:660
+#: crates/pindu-ui/src/fullscreen_add_game.rs:917
 msgid "A Linux game: pick its folder, then its program"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:665
+#: crates/pindu-ui/src/fullscreen_add_game.rs:922
 msgid "Windows Game"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:667
+#: crates/pindu-ui/src/fullscreen_add_game.rs:924
 msgid ""
 "An installed Windows game, run through Proton: pick its folder, then its "
 "program"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:673
+#: crates/pindu-ui/src/fullscreen_add_game.rs:930
 msgid "Windows Installer"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:675
+#: crates/pindu-ui/src/fullscreen_add_game.rs:932
 msgid ""
 "Run a Windows game's installer through Proton, then pick the program it "
 "installed"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:693
+#: crates/pindu-ui/src/fullscreen_add_game.rs:938
+#: crates/pindu-ui/src/fullscreen_health.rs:367
+#: crates/pindu-ui/src/health_page.rs:304 data/ui/game_dialog.blp:46
+msgid "Flatpak"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:939
+msgid "An installed Flatpak app, with optional launch arguments"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:956
 #: crates/pindu-ui/src/health_page.rs:311 crates/pindu-ui/src/home_page.rs:100
 msgid "Games"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:694
+#: crates/pindu-ui/src/fullscreen_add_game.rs:957
 msgid "Home Folder"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_add_game.rs:711
+#: crates/pindu-ui/src/fullscreen_add_game.rs:974
 msgid "Run this installer"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:1002
+#: crates/pindu-ui/src/fullscreen_add_game.rs:1044
+#: crates/pindu-ui/src/game_dialog.rs:1401 data/ui/game_dialog.blp:99
+msgid "User"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:1003
+#: crates/pindu-ui/src/fullscreen_add_game.rs:1045
+#: crates/pindu-ui/src/game_dialog.rs:1402 data/ui/game_dialog.blp:100
+#: data/ui/quick_access.blp:268 data/ui/quick_access.blp:271
+#: data/ui/quick_access.blp:289
+msgid "System"
+msgstr ""
+
+#: crates/pindu-ui/src/fullscreen_add_game.rs:1043
+#: crates/pindu-ui/src/fullscreen_controllers.rs:42
+#: crates/pindu-ui/src/fullscreen_controllers.rs:57 data/ui/game_dialog.blp:98
+#: data/ui/preferences.blp:74 data/ui/preferences.blp:88
+msgid "Automatic"
 msgstr ""
 
 #. Translators: a battery's charge; {percent} is a number from 0 to 100.
@@ -1185,12 +1264,6 @@ msgstr ""
 
 #: crates/pindu-ui/src/fullscreen_bluetooth.rs:630
 msgid "Then press Enter on it."
-msgstr ""
-
-#: crates/pindu-ui/src/fullscreen_controllers.rs:42
-#: crates/pindu-ui/src/fullscreen_controllers.rs:57 data/ui/preferences.blp:74
-#: data/ui/preferences.blp:88
-msgid "Automatic"
 msgstr ""
 
 #: crates/pindu-ui/src/fullscreen_controllers.rs:43
@@ -1477,16 +1550,16 @@ msgstr ""
 msgid "Undo Grouping"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_game.rs:250
+#: crates/pindu-ui/src/fullscreen_game.rs:263
 msgid "Opening the launcher…"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_game.rs:252
+#: crates/pindu-ui/src/fullscreen_game.rs:265
 #, rust-format
 msgid "Opening {launcher}…"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_game.rs:256
+#: crates/pindu-ui/src/fullscreen_game.rs:269
 msgid "Starting…"
 msgstr ""
 
@@ -1619,11 +1692,6 @@ msgstr ""
 msgid "Turned off"
 msgstr ""
 
-#: crates/pindu-ui/src/fullscreen_health.rs:367
-#: crates/pindu-ui/src/health_page.rs:304
-msgid "Flatpak"
-msgstr ""
-
 #: crates/pindu-ui/src/fullscreen_health.rs:373
 #: crates/pindu-ui/src/health_page.rs:282
 #: crates/pindu-ui/src/preferences.rs:479
@@ -1714,7 +1782,7 @@ msgid "Wired"
 msgstr ""
 
 #: crates/pindu-ui/src/fullscreen_network.rs:439
-#: crates/pindu-ui/src/get_games_page.rs:254
+#: crates/pindu-ui/src/get_games_page.rs:258
 #: crates/pindu-ui/src/proton_downloads_page.rs:105 data/ui/quick_access.blp:56
 msgid "Offline"
 msgstr ""
@@ -2151,94 +2219,104 @@ msgstr ""
 msgid "Restarting…"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:258 data/ui/fullscreen_add_game.blp:9
+#: crates/pindu-ui/src/game_dialog.rs:304 data/ui/fullscreen_add_game.blp:9
 #: data/ui/fullscreen_add_game.blp:116 data/ui/shortcuts-dialog.blp:14
 msgid "Add Game"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:259
+#: crates/pindu-ui/src/game_dialog.rs:305
 msgid "_Add"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:275
+#: crates/pindu-ui/src/game_dialog.rs:321
 #, rust-format
 msgid "Edit “{title}”"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:466
+#: crates/pindu-ui/src/game_dialog.rs:522
+msgid ""
+"Choose an installed Flatpak or enter its app ID, then set its title and any "
+"arguments."
+msgstr ""
+
+#: crates/pindu-ui/src/game_dialog.rs:526 data/ui/game_dialog.blp:37
+msgid "Choose the game's folder; its program, title and options come next."
+msgstr ""
+
+#: crates/pindu-ui/src/game_dialog.rs:550
+msgid "Custom App ID"
+msgstr ""
+
+#: crates/pindu-ui/src/game_dialog.rs:730
 msgid "This folder cannot be used"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:617
+#: crates/pindu-ui/src/game_dialog.rs:881
 #, rust-format
 msgid "A new folder in {folder}"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:628 crates/pindu-ui/src/game_page.rs:792
+#: crates/pindu-ui/src/game_dialog.rs:892 crates/pindu-ui/src/game_page.rs:792
 msgid "Choose the Game's Prefix"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:649
+#: crates/pindu-ui/src/game_dialog.rs:913
 msgid "Windows Programs"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:744 data/ui/fullscreen_add_game.blp:59
+#: crates/pindu-ui/src/game_dialog.rs:1008 data/ui/fullscreen_add_game.blp:59
 msgid "Installing… Finish the installer to go on."
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:746 data/ui/game_dialog.blp:148
+#: crates/pindu-ui/src/game_dialog.rs:1010 data/ui/game_dialog.blp:177
 msgid ""
 "Run the game's installer in its prefix, then pick the program it installed"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:827
+#: crates/pindu-ui/src/game_dialog.rs:1111
 msgid "Choose an Image File"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:828
-#: crates/pindu-ui/src/game_dialog.rs:917
+#: crates/pindu-ui/src/game_dialog.rs:1112
+#: crates/pindu-ui/src/game_dialog.rs:1201
 msgid "Use a Web Address"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:829
+#: crates/pindu-ui/src/game_dialog.rs:1113
 msgid "Choose From SteamGridDB"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:830
+#: crates/pindu-ui/src/game_dialog.rs:1114
 msgid "Remove Your Image"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:919
+#: crates/pindu-ui/src/game_dialog.rs:1203
 msgid "The image is downloaded once and kept with your library."
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:926
+#: crates/pindu-ui/src/game_dialog.rs:1210
 msgid "_Use"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:940
+#: crates/pindu-ui/src/game_dialog.rs:1224
 #, rust-format
 msgid "Could not use the address: {error}"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:967
+#: crates/pindu-ui/src/game_dialog.rs:1251
 #, rust-format
 msgid "New image ({extension})"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:970
+#: crates/pindu-ui/src/game_dialog.rs:1254
 msgid "Your image will be removed"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:972
-msgid "None"
-msgstr ""
-
-#: crates/pindu-ui/src/game_dialog.rs:973
+#: crates/pindu-ui/src/game_dialog.rs:1257
 msgid "From the launcher, if it has one"
 msgstr ""
 
-#: crates/pindu-ui/src/game_dialog.rs:1041
+#: crates/pindu-ui/src/game_dialog.rs:1338
 msgid "Choose a folder and a program first"
 msgstr ""
 
@@ -2408,7 +2486,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/pindu-ui/src/game_page.rs:1074
-#: crates/pindu-ui/src/steamgriddb_service.rs:70
+#: crates/pindu-ui/src/steamgriddb_service.rs:72
 msgid "None yet"
 msgstr ""
 
@@ -2442,7 +2520,7 @@ msgid "Open the Wikidata Item"
 msgstr ""
 
 #: crates/pindu-ui/src/game_page.rs:1125
-#: crates/pindu-ui/src/launch_service.rs:439
+#: crates/pindu-ui/src/launch_service.rs:473
 msgid "Could not open the web page"
 msgstr ""
 
@@ -2468,11 +2546,11 @@ msgstr ""
 msgid "{rating}, tested {date}"
 msgstr ""
 
-#: crates/pindu-ui/src/genres.rs:11 crates/pindu-ui/src/get_games_page.rs:481
+#: crates/pindu-ui/src/genres.rs:11 crates/pindu-ui/src/get_games_page.rs:501
 msgid "Action"
 msgstr ""
 
-#: crates/pindu-ui/src/genres.rs:12 crates/pindu-ui/src/get_games_page.rs:493
+#: crates/pindu-ui/src/genres.rs:12 crates/pindu-ui/src/get_games_page.rs:513
 msgid "Strategy"
 msgstr ""
 
@@ -2488,7 +2566,7 @@ msgstr ""
 msgid "Racing"
 msgstr ""
 
-#: crates/pindu-ui/src/genres.rs:16 crates/pindu-ui/src/get_games_page.rs:492
+#: crates/pindu-ui/src/genres.rs:16 crates/pindu-ui/src/get_games_page.rs:512
 msgid "Sports"
 msgstr ""
 
@@ -2496,11 +2574,11 @@ msgstr ""
 msgid "Indie"
 msgstr ""
 
-#: crates/pindu-ui/src/genres.rs:18 crates/pindu-ui/src/get_games_page.rs:482
+#: crates/pindu-ui/src/genres.rs:18 crates/pindu-ui/src/get_games_page.rs:502
 msgid "Adventure"
 msgstr ""
 
-#: crates/pindu-ui/src/genres.rs:19 crates/pindu-ui/src/get_games_page.rs:491
+#: crates/pindu-ui/src/genres.rs:19 crates/pindu-ui/src/get_games_page.rs:511
 msgid "Simulation"
 msgstr ""
 
@@ -2568,7 +2646,7 @@ msgstr ""
 #. Translators: which of an install's downloads runs, such as "Installing
 #. 2 of 3": the app, its runtime and their extensions.
 #: crates/pindu-ui/src/get_games_app_page.rs:269
-#: crates/pindu-ui/src/get_games_service.rs:486
+#: crates/pindu-ui/src/get_games_service.rs:483
 #, rust-format
 msgid "Installing {operation} of {operations}"
 msgstr ""
@@ -2648,180 +2726,180 @@ msgstr ""
 msgid "{size} installed"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:232
+#: crates/pindu-ui/src/get_games_page.rs:236
 msgid "No Results"
 msgstr ""
 
 #. Translators: {query} is what was typed into Get Games' search field.
-#: crates/pindu-ui/src/get_games_page.rs:234
+#: crates/pindu-ui/src/get_games_page.rs:238
 #, rust-format
 msgid "No game or app on Flathub matches “{query}”."
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:240
+#: crates/pindu-ui/src/get_games_page.rs:244
 msgid "The Game Catalogue Could Not Be Read"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:241
+#: crates/pindu-ui/src/get_games_page.rs:245
 msgid "Download it again to fix it."
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:248
+#: crates/pindu-ui/src/get_games_page.rs:252
 msgid "Getting the Game Catalogue"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:249
+#: crates/pindu-ui/src/get_games_page.rs:253
 msgid "Downloading Flathub's list of games. The first time takes a minute."
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:256
+#: crates/pindu-ui/src/get_games_page.rs:260
 msgid ""
 "Get Games needs the network to download Flathub's list of games the first "
 "time. Connect to a network, then try again."
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:263
+#: crates/pindu-ui/src/get_games_page.rs:267
 msgid "No Game Catalogue"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:264
+#: crates/pindu-ui/src/get_games_page.rs:268
 msgid "Flathub's list of games could not be downloaded."
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:470
+#: crates/pindu-ui/src/get_games_page.rs:490
 msgid "Picks"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:471
+#: crates/pindu-ui/src/get_games_page.rs:491
 msgid "Launchers"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:473
+#: crates/pindu-ui/src/get_games_page.rs:493
 msgid "More Games"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:474
+#: crates/pindu-ui/src/get_games_page.rs:494
 msgid "Extras"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:483
+#: crates/pindu-ui/src/get_games_page.rs:503
 msgid "Arcade"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:484
+#: crates/pindu-ui/src/get_games_page.rs:504
 msgid "Board Games"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:485
+#: crates/pindu-ui/src/get_games_page.rs:505
 msgid "Falling Blocks"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:486
+#: crates/pindu-ui/src/get_games_page.rs:506
 msgid "Card Games"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:487
+#: crates/pindu-ui/src/get_games_page.rs:507
 msgid "For Kids"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:488
+#: crates/pindu-ui/src/get_games_page.rs:508
 msgid "Puzzles"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:489
+#: crates/pindu-ui/src/get_games_page.rs:509
 msgid "Role Playing"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:490
+#: crates/pindu-ui/src/get_games_page.rs:510
 msgid "Shooters"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:494
+#: crates/pindu-ui/src/get_games_page.rs:514
 msgid "Emulators"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_page.rs:533
+#: crates/pindu-ui/src/get_games_page.rs:553
 msgid "In Progress"
 msgstr ""
 
 #. Translators: an app's card in Get Games, such as "SuperTuxKart, Installed".
-#: crates/pindu-ui/src/get_games_page.rs:556
+#: crates/pindu-ui/src/get_games_page.rs:576
 #, rust-format
 msgid "{name}, {mark}"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_service.rs:467
+#: crates/pindu-ui/src/get_games_service.rs:464
 msgid "Waiting"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_service.rs:491
+#: crates/pindu-ui/src/get_games_service.rs:488
 msgid "Checking the space"
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:515
+#: crates/pindu-ui/src/get_games_service.rs:512
 #, rust-format
 msgid "Installing {name}"
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:522
+#: crates/pindu-ui/src/get_games_service.rs:519
 #, rust-format
 msgid "Removing {name}"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_service.rs:527
+#: crates/pindu-ui/src/get_games_service.rs:524
 msgid "Updating the Game Catalogue"
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:562
+#: crates/pindu-ui/src/get_games_service.rs:559
 #, rust-format
 msgid "{name} Installed"
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_service.rs:564
+#: crates/pindu-ui/src/get_games_service.rs:561
 msgid "Open it from Apps."
 msgstr ""
 
-#: crates/pindu-ui/src/get_games_service.rs:566
+#: crates/pindu-ui/src/get_games_service.rs:563
 msgid "It is in your library."
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:576
+#: crates/pindu-ui/src/get_games_service.rs:573
 #, rust-format
 msgid "{name} Removed"
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:585
+#: crates/pindu-ui/src/get_games_service.rs:582
 #, rust-format
 msgid "{name} Did Not Install"
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:598
+#: crates/pindu-ui/src/get_games_service.rs:595
 #, rust-format
 msgid "{name} Was Not Removed"
 msgstr ""
 
 #. Translators: {name} is an app's name, such as SuperTuxKart.
-#: crates/pindu-ui/src/get_games_service.rs:607
+#: crates/pindu-ui/src/get_games_service.rs:604
 #, rust-format
 msgid "Not Enough Space for {name}"
 msgstr ""
 
 #. / Why an app did not install when the network failed it.
 
-#: crates/pindu-ui/src/get_games_service.rs:625
+#: crates/pindu-ui/src/get_games_service.rs:622
 msgid "Flathub could not be reached. Check the network, then try again."
 msgstr ""
 
 #. / What an app that would not fit needs: `needed` bytes free, where `free` are.
 
 #. Translators: {needed} and {free} are sizes, such as "1.2 GB".
-#: crates/pindu-ui/src/get_games_service.rs:631
+#: crates/pindu-ui/src/get_games_service.rs:628
 #, rust-format
 msgid "It needs {needed} free, and {free} is. Remove a game to make room."
 msgstr ""
@@ -2978,7 +3056,7 @@ msgstr ""
 msgid "Copy Command"
 msgstr ""
 
-#: crates/pindu-ui/src/health_service.rs:220 data/ui/game_dialog.blp:110
+#: crates/pindu-ui/src/health_service.rs:220 data/ui/game_dialog.blp:139
 msgid "How to Install"
 msgstr ""
 
@@ -3192,7 +3270,7 @@ msgid "More Categories"
 msgstr ""
 
 #: crates/pindu-ui/src/home_page.rs:2492 crates/pindu-ui/src/window.rs:1801
-#: data/ui/game_dialog.blp:167
+#: data/ui/game_dialog.blp:196
 msgid "Details"
 msgstr ""
 
@@ -3207,51 +3285,57 @@ msgstr ""
 msgid "+{count}"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:192
-#: crates/pindu-ui/src/proton_launch.rs:596
+#. Translators: {title} is a game's title.
+#: crates/pindu-ui/src/launch_service.rs:122
+#, rust-format
+msgid "The saves of “{title}” are being restored: start it once done"
+msgstr ""
+
+#: crates/pindu-ui/src/launch_service.rs:226
+#: crates/pindu-ui/src/proton_launch.rs:589
 #, rust-format
 msgid "Could not start “{title}”"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:211
+#: crates/pindu-ui/src/launch_service.rs:245
 msgid "This game cannot be started yet"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:237
+#: crates/pindu-ui/src/launch_service.rs:271
 #, rust-format
 msgid "Starting “{title}” safely"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:238
+#: crates/pindu-ui/src/launch_service.rs:272
 #, rust-format
 msgid "Starting “{title}”"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:323
+#: crates/pindu-ui/src/launch_service.rs:357
 #, rust-format
 msgid "Starting “{title}” in {launcher}"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:329
-#: crates/pindu-ui/src/launch_service.rs:419
-#: crates/pindu-ui/src/launch_service.rs:505
-#: crates/pindu-ui/src/launch_service.rs:569
-#: crates/pindu-ui/src/launch_service.rs:594
+#: crates/pindu-ui/src/launch_service.rs:363
+#: crates/pindu-ui/src/launch_service.rs:453
+#: crates/pindu-ui/src/launch_service.rs:539
+#: crates/pindu-ui/src/launch_service.rs:603
+#: crates/pindu-ui/src/launch_service.rs:628
 #, rust-format
 msgid "Could not open {launcher}"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:375
+#: crates/pindu-ui/src/launch_service.rs:409
 msgid "_How to Enable"
 msgstr ""
 
 #. / The heading of the explanation that a game needs a permission.
 
-#: crates/pindu-ui/src/launch_service.rs:389
+#: crates/pindu-ui/src/launch_service.rs:423
 msgid "Permission Needed"
 msgstr ""
 
-#: crates/pindu-ui/src/launch_service.rs:395
+#: crates/pindu-ui/src/launch_service.rs:429
 #, rust-format
 msgid ""
 "“{title}” starts on this computer, outside the sandbox. Allow that in "
@@ -3376,7 +3460,7 @@ msgstr ""
 msgid "Found automatically"
 msgstr ""
 
-#: crates/pindu-ui/src/preferences.rs:513 data/ui/game_dialog.blp:62
+#: crates/pindu-ui/src/preferences.rs:513 data/ui/game_dialog.blp:63
 #: data/ui/preferences.blp:216 data/ui/preferences.blp:261
 msgid "_Choose…"
 msgstr ""
@@ -3604,47 +3688,47 @@ msgstr ""
 msgid "{proton} (not installed)"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:117
+#: crates/pindu-ui/src/proton_download_service.rs:115
 #, rust-format
 msgid "{build} is already being installed"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:159
+#: crates/pindu-ui/src/proton_download_service.rs:157
 #, rust-format
 msgid "{build} installed"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:160
+#: crates/pindu-ui/src/proton_download_service.rs:158
 msgid "Windows games can now run with it"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:164
+#: crates/pindu-ui/src/proton_download_service.rs:162
 #, rust-format
 msgid "{build} was not installed"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:177
+#: crates/pindu-ui/src/proton_download_service.rs:175
 msgid "The build could not be removed"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:192
+#: crates/pindu-ui/src/proton_download_service.rs:190
 msgid "The download folder could not be made"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:202
+#: crates/pindu-ui/src/proton_download_service.rs:200
 msgid "The download was stopped"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:207
-#: crates/pindu-ui/src/proton_download_service.rs:252
+#: crates/pindu-ui/src/proton_download_service.rs:205
+#: crates/pindu-ui/src/proton_download_service.rs:250
 msgid "The tarball could not be unpacked"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:226
+#: crates/pindu-ui/src/proton_download_service.rs:224
 msgid "The release's checksum file does not list its tarball"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:234
+#: crates/pindu-ui/src/proton_download_service.rs:232
 msgid ""
 "The download does not match the checksum the release published; nothing was "
 "installed"
@@ -3652,21 +3736,21 @@ msgstr ""
 
 #. / What the user is told when GitHub cannot be reached.
 
-#: crates/pindu-ui/src/proton_download_service.rs:329
+#: crates/pindu-ui/src/proton_download_service.rs:327
 msgid ""
 "You are offline. Connect to the internet to see and download Proton releases."
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:344
+#: crates/pindu-ui/src/proton_download_service.rs:342
 #, rust-format
 msgid "GitHub could not be reached: {error}"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:353
+#: crates/pindu-ui/src/proton_download_service.rs:351
 msgid "GitHub was asked too often from this network; try again in an hour"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_download_service.rs:355
+#: crates/pindu-ui/src/proton_download_service.rs:353
 #, rust-format
 msgid "GitHub answered {status}"
 msgstr ""
@@ -3682,7 +3766,7 @@ msgid "Downloading {received} of {total}"
 msgstr ""
 
 #: crates/pindu-ui/src/proton_downloads_page.rs:397
-#: crates/pindu-ui/src/proton_launch.rs:765
+#: crates/pindu-ui/src/proton_launch.rs:758
 #: crates/pindu-ui/src/steam_setup_dialog.rs:167
 msgid "Unpacking…"
 msgstr ""
@@ -3697,82 +3781,76 @@ msgstr ""
 msgid "{count} newest releases from {repository}"
 msgstr ""
 
-#. Translators: {title} is a game's title.
-#: crates/pindu-ui/src/proton_launch.rs:67
-#, rust-format
-msgid "The saves of “{title}” are being restored: start it once done"
-msgstr ""
-
-#: crates/pindu-ui/src/proton_launch.rs:436
+#: crates/pindu-ui/src/proton_launch.rs:429
 msgid "umu-launcher Needed"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:439
+#: crates/pindu-ui/src/proton_launch.rs:432
 #, rust-format
 msgid ""
 "“{title}” runs through umu-launcher, which is not installed on this "
 "computer. Install it, then try again."
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:447
+#: crates/pindu-ui/src/proton_launch.rs:440
 msgid "_How to Install"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:586
+#: crates/pindu-ui/src/proton_launch.rs:579
 #, rust-format
 msgid "Could not start “{title}”: no Proton found"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:588
+#: crates/pindu-ui/src/proton_launch.rs:581
 #, rust-format
 msgid "Could not start “{title}”: {proton} is not installed"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:655
+#: crates/pindu-ui/src/proton_launch.rs:648
 #: crates/pindu-ui/src/steam_setup_dialog.rs:106
 msgid "No Internet Connection"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:657
+#: crates/pindu-ui/src/proton_launch.rs:650
 msgid ""
 "Windows games need the Steam Linux Runtime, a one-time download. Connect to "
 "the internet, then try again."
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:666
+#: crates/pindu-ui/src/proton_launch.rs:659
 msgid "Could Not Set Up Windows Games"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:667
+#: crates/pindu-ui/src/proton_launch.rs:660
 msgid "The Steam Linux Runtime could not be installed. Try again later."
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:710
+#: crates/pindu-ui/src/proton_launch.rs:703
 msgid "Setting Up Windows Games"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:713
+#: crates/pindu-ui/src/proton_launch.rs:706
 #, rust-format
 msgid ""
 "Windows games need the Steam Linux Runtime, a one-time download. “{title}” "
 "starts when it is ready."
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:761
+#: crates/pindu-ui/src/proton_launch.rs:754
 #, rust-format
 msgid "Downloading… {size}"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:763
+#: crates/pindu-ui/src/proton_launch.rs:756
 #: crates/pindu-ui/src/steam_setup_dialog.rs:166
 msgid "Downloading…"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:766
+#: crates/pindu-ui/src/proton_launch.rs:759
 msgid "Checking…"
 msgstr ""
 
-#: crates/pindu-ui/src/proton_launch.rs:768
+#: crates/pindu-ui/src/proton_launch.rs:761
 msgid "Preparing…"
 msgstr ""
 
@@ -4058,49 +4136,49 @@ msgstr ""
 msgid "Add to “{collection}”"
 msgstr ""
 
-#: crates/pindu-ui/src/selection_mode.rs:270
+#: crates/pindu-ui/src/selection_mode.rs:283
 #, rust-format
 msgid "{count} game merged into one"
 msgid_plural "{count} games merged into one"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/selection_mode.rs:285
+#: crates/pindu-ui/src/selection_mode.rs:298
 #, rust-format
 msgid "{count} game added to Favourites"
 msgid_plural "{count} games added to Favourites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/selection_mode.rs:290
+#: crates/pindu-ui/src/selection_mode.rs:303
 #, rust-format
 msgid "{count} game removed from Favourites"
 msgid_plural "{count} games removed from Favourites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/selection_mode.rs:294
+#: crates/pindu-ui/src/selection_mode.rs:307
 #, rust-format
 msgid "{count} game hidden"
 msgid_plural "{count} games hidden"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/selection_mode.rs:295
+#: crates/pindu-ui/src/selection_mode.rs:308
 #, rust-format
 msgid "{count} game unhidden"
 msgid_plural "{count} games unhidden"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/selection_mode.rs:297
+#: crates/pindu-ui/src/selection_mode.rs:310
 #, rust-format
 msgid "{count} game added to “{collection}”"
 msgid_plural "{count} games added to “{collection}”"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/pindu-ui/src/selection_mode.rs:302
+#: crates/pindu-ui/src/selection_mode.rs:315
 #, rust-format
 msgid "{count} game removed from “{collection}”"
 msgid_plural "{count} games removed from “{collection}”"
@@ -4319,16 +4397,16 @@ msgstr ""
 msgid "Opening the sign-in…"
 msgstr ""
 
-#: crates/pindu-ui/src/steamgriddb_service.rs:69
+#: crates/pindu-ui/src/steamgriddb_service.rs:71
 msgid "A key is stored in your keyring"
 msgstr ""
 
-#: crates/pindu-ui/src/steamgriddb_service.rs:71
+#: crates/pindu-ui/src/steamgriddb_service.rs:73
 #, rust-format
 msgid "The keyring cannot be used: {error}"
 msgstr ""
 
-#: crates/pindu-ui/src/steamgriddb_service.rs:125
+#: crates/pindu-ui/src/steamgriddb_service.rs:127
 msgid "Artwork From SteamGridDB"
 msgstr ""
 
@@ -4433,7 +4511,7 @@ msgstr ""
 msgid "_Pin to Jump Back In"
 msgstr ""
 
-#: crates/pindu-ui/src/wikidata_service.rs:62
+#: crates/pindu-ui/src/wikidata_service.rs:61
 msgid "Metadata From Wikidata"
 msgstr ""
 
@@ -4987,7 +5065,7 @@ msgid "Search, sort and filter by installed, favourite, Windows or native"
 msgstr ""
 
 #: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:26
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:70
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:71
 msgid "Group games into your own collections"
 msgstr ""
 
@@ -5012,27 +5090,27 @@ msgstr ""
 msgid ""
 "Store games start through their own launcher, which keeps their settings, "
 "updates and playtime. Your library works offline. Pindu launcher goes online "
-"only for the artwork, game details and Proton builds you ask for, and, in the "
-"native packages, to find and install games and stores from Flathub."
+"only for the artwork, game details and Proton builds you ask for, and, in "
+"the native packages, to find and install games and stores from Flathub."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:58
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:59
 msgid "All your games in one library"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:62
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:63
 msgid "Details and launch options for each game"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:66
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:67
 msgid "See what you played and for how long"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:74
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:75
 msgid "Light and dark style"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:92
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:93
 msgid ""
 "Quick Access is split into six sections, the menu drawer has a power dock, "
 "fullscreen Home shows your games by category, a new console is led through "
@@ -5040,134 +5118,134 @@ msgid ""
 "mode, and Get Games finds and installs games from Flathub."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:94
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:95
 msgid ""
 "Quick Access has six sections that LB and RB switch between: Quick, "
 "Notifications, Design, Controller, System and Manage. Each setting now sits "
 "in the section it belongs to"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:95
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:96
 msgid ""
 "Quick Access's Quick section has tiles for Sound Output, Bluetooth, Network, "
 "Surprise Me, Refresh Library and Add a Game, plus a card for what the page "
 "underneath offers"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:96
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:97
 msgid ""
 "Left and Right change a setting in Quick Access without opening it, and "
 "Design shows each fullscreen design as a preview card"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:97
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:98
 msgid ""
 "The menu drawer ends in a row of power buttons that is always in view, with "
 "Suspend, Restart and Power Off. Search and your collections are on the "
 "drawer's first level"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:98
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:99
 msgid ""
 "Each fullscreen design has its own look for the menu drawer and Quick Access"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:99
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:100
 msgid ""
 "Genres are now called categories everywhere. Fullscreen Home shows them, and "
 "genres from every launcher and from Wikidata map onto one set of categories"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:100
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:101
 msgid ""
 "A Button Hints switch, in Quick Access and Preferences, hides the hint bar"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:101
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:102
 msgid "Change Buttons moved to Quick Access → Controller"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:102
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:103
 msgid "The starting screen shows the game's logo"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:103
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:104
 msgid ""
 "The desktop header bar has a Fullscreen Mode button, and the search field is "
 "a pill that widens with the window"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:104
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:105
 msgid ""
 "Holding a direction moves focus at the repeat rate and stops where you let "
 "go, instead of falling behind"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:105
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:106
 msgid ""
 "The library page fits a 360 px window, and the options sheet fits a 720 px "
 "screen"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:106
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:107
 msgid ""
 "A new console starts on a Get Started checklist in fullscreen mode: connect "
 "a controller, join a network, choose a design, add a store and sign in to "
 "it, each opening the screen that does it"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:107
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:108
 msgid ""
 "Add a Store says when there is no network, and leads to the Network section; "
 "an install that fails because Flathub cannot be reached says so"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:108
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:109
 msgid ""
 "Once Add a Store installed Steam, Heroic or Lutris, fullscreen mode opens it "
 "for its first sign-in, and the library picks up its games without a refresh"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:109
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:110
 msgid ""
 "Home's Big Picture tile shows wherever Steam is installed, even before "
 "Steam's first start"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:110
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:111
 msgid ""
 "Home's animated background pauses behind Quick Access, the menu and the "
 "options sheet, and holds still for the session on a machine that cannot keep "
 "up with it"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:111
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:112
 msgid ""
 "A new console starts on the Get Started checklist with no summary over it; "
 "Your Library Is Ready waits for its first games"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:112
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:113
 msgid ""
 "A new Apps section in fullscreen mode lists the installed applications that "
 "are not games, game launchers included, and opens each with one press. The "
 "desktop window can show it too, from Preferences"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:113
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:114
 msgid ""
 "Guide + Y leaves Steam Big Picture for the launcher while Steam keeps "
 "running, and a system can do the same from Steam's Switch to Desktop. A game "
 "Steam started keeps playing behind a Playing Now card"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:114
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:115
 msgid ""
 "Steam's first start shows a Setting Up Steam screen with its download "
 "progress, Cancel and Try Again, instead of a long wait with nothing on screen"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:115
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:116
 msgid ""
 "External importers (experimental): install a helper from Preferences → "
 "Sources, see where it runs and which folders it reads, and turn it on to "
@@ -5175,33 +5253,33 @@ msgid ""
 "Pindu, in a sandbox of its own without network"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:116
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:117
 msgid ""
 "An older launcher that meets a library saved by a newer one says so, changes "
 "nothing, and offers to start from the copy kept before the upgrade"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:117
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:118
 msgid ""
 "Backups keep pinned games, the launch settings of launchers' games and how "
 "each game added by hand runs; a Windows game added by hand comes back from "
 "an older backup as a Windows game"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:118
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:119
 msgid ""
 "The focus ring stays visible in fullscreen mode, toggling a source in "
 "Sources keeps the focus on it, and Up past an alert's first button keeps the "
 "focus on that button"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:119
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:120
 msgid ""
 "The Desktop source shows as found in the application folders instead of "
 "\"Not found on this computer\""
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:120
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:121
 msgid ""
 "Get Games finds games on Flathub and installs them, in fullscreen mode with "
 "the controller and in the desktop window: shelves of picks, launchers and "
@@ -5209,49 +5287,49 @@ msgid ""
 "Play and Remove. It shows in the system package, not the Flatpak"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:121
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:122
 msgid ""
 "A game installed as a Flatpak app can be uninstalled from its library page, "
 "and Get Games' installed marks follow installs and removals made outside the "
 "launcher"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:122
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:123
 msgid "Add a Store's progress bar now moves while a store installs"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:123
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:124
 msgid ""
 "A game added by hand whose art cannot be saved is no longer added twice, "
 "once without its art"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:124
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:125
 msgid ""
 "Preferences refuses an external importer that claims the ID of a source "
 "Pindu reads itself"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:125
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:126
 msgid "Fixed a crash in sessions without an accessibility bus"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:126
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:161
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:174
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:200
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:223
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:127
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:162
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:175
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:201
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:224
 msgid "Updated translations"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:132
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:133
 msgid ""
 "New fullscreen designs, copies of one game shown as one, save snapshots, "
 "Library Health, richer game details, two new sources and much more of the "
 "launcher in fullscreen mode."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:134
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:135
 msgid ""
 "Fullscreen mode has three new designs: Lobby, now the default, with labelled "
 "section tiles over the animated background; Marquee, which opens Home on "
@@ -5260,7 +5338,7 @@ msgid ""
 "Lobby"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:135
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:136
 msgid ""
 "Adwaita, the look with no design, now follows GNOME Software's Explore page: "
 "your recent games in a carousel with Play and Details, a row of sections, "
@@ -5268,162 +5346,162 @@ msgid ""
 "drawer a plain sidebar"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:136
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:137
 msgid ""
 "Steam, Lutris, Bottles, Faugus, Legendary and itch show their own icons in "
 "the sidebar, on covers and on fullscreen Home's tiles"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:137
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:138
 msgid ""
 "In Lobby, Quick Access lets you choose Home's background under Design: the "
 "new Red Ribbons or Blue Station"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:138
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:139
 msgid ""
 "Rename a game, or set its developer, genres, release year and description, "
 "in its Edit dialog; your changes survive every sync"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:139
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:140
 msgid ""
 "Steam games show their release year, genres, controller support and Steam "
 "Deck rating, and Lutris and Heroic Amazon games their release year"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:140
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:141
 msgid ""
 "Get Metadata From Wikidata, off by default, fills in Steam games' developers "
 "and genres on request, and the game page says which values came from Wikidata"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:141
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:142
 msgid ""
 "Filter the library by genre or to games never played, and save a filter as a "
 "collection whose games follow it"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:142
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:143
 msgid ""
 "A list view beside the library grid, and a selection mode that favourites, "
 "hides or adds many games to a collection at once, with Undo"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:143
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:144
 msgid ""
 "Copies of a game from several sources show as one game: Duplicates suggests "
 "copies to group, you can merge and split games by hand, and Copy Order in "
 "Preferences decides which copy Play starts"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:144
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:145
 msgid ""
 "A Windows game's saves are kept as a snapshot when it exits, can be restored "
 "from Save Snapshots, and can also be copied to a folder you choose; any game "
 "can have its save folders added by hand"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:145
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:146
 msgid ""
 "Library Health, in the main menu and in Quick Access, shows what needs "
 "attention with a button for the next step, and the first sync ends with a "
 "summary of what it found"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:146
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:147
 msgid ""
 "Preferences shows when each source last synced and the problems it ran into"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:147
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:148
 msgid ""
 "Games installed with the itch app or with the standalone Legendary command-"
 "line tool join the library"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:148
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:149
 msgid ""
 "When a launch fails, the game page says why and offers the next step, and "
 "Start Safely runs a game once without MangoHud, GameMode or its wrappers"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:149
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:150
 msgid "Steam games link to ProtonDB and PCGamingWiki"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:150
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:151
 msgid ""
 "About's Debugging Information holds a report for bug reports, which can "
 "include a game's newest log; in fullscreen mode Quick Access shows it to "
 "photograph and saves a copy"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:151
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:152
 msgid ""
 "Fullscreen mode can add a game, turn sources on and off, take the "
 "SteamGridDB key, download and remove Proton builds, choose a game's Proton "
 "build, and rename, reorder and delete collections, all with a controller"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:152
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:153
 msgid "The fullscreen game page shows a game's details and description"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:153
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:154
 msgid ""
 "Fullscreen mode offers four text sizes, and Hold to Confirm makes Power Off, "
 "Restart, Forget and Stop wait for a held button"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:154
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:155
 msgid ""
 "Quick Access sets the controller's repeat delay, repeat rate and stick dead "
 "zone"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:155
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:156
 msgid ""
 "Under high contrast, fullscreen Home's background is still and plain, and "
 "text over game art sits on darker shading"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:156
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:157
 msgid ""
 "Screen readers hear how many games match a search or filter, Play buttons "
 "and check boxes are named after their game, and the game title and Jump Back "
 "In are headings"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:157
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:158
 msgid ""
 "Tab leaves the library grid in one step, and the arrow keys move between "
 "games"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:158
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:159
 msgid ""
 "Backups carry game groups, saved filters and the details you or a provider "
 "set, and the launcher remembers when you last backed up"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:159
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:160
 msgid ""
 "The launcher keeps a copy of your library before it updates the library's "
 "format"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:160
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:161
 msgid "Fixed a rare \"database is locked\" error when the library opens"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:167
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:168
 msgid ""
 "Change a game's artwork from SteamGridDB or your own files, and a tidier "
 "library."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:169
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:170
 msgid ""
 "Change Artwork, in a game's menu and in fullscreen mode's game options, "
 "finds covers, banners, logos, icons and square art on SteamGridDB, page by "
@@ -5431,295 +5509,295 @@ msgid ""
 "brings the launcher's back"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:170
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:171
 msgid ""
 "When SteamGridDB finds the wrong game for a title, Different Game… lets you "
 "choose the right one, which is remembered"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:171
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:172
 msgid ""
 "Fullscreen mode switches between kinds of art with the shoulder buttons and "
 "loads more images as you reach the end"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:172
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:173
 msgid ""
 "Jump Back In cards are evenly rounded, their art fills them without blurred "
 "bands, and Play shows on hover and keyboard focus"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:173
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:174
 msgid ""
 "Fullscreen mode's library spaces covers evenly in rows and columns, so the "
 "focused cover is never hidden behind its neighbours"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:180
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:181
 msgid ""
 "Fullscreen mode in gamescope sessions, where the launcher takes Steam's "
 "place."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:182
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:183
 msgid ""
 "Play shows a starting screen with the game's art until the game is in front, "
 "and offers Cancel after five seconds, so a launch that hangs never leaves "
 "you stuck"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:183
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:184
 msgid ""
 "In a gamescope session Steam's own launch window stays hidden; Steam shows "
 "only when it needs an answer, such as a sign-in or a cloud conflict"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:184
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:185
 msgid ""
 "The launcher notices within about two seconds that a game handed to Steam, "
 "Heroic or Lutris has ended"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:185
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:186
 msgid ""
 "Home opens Steam Big Picture where Steam is installed; the launcher leaves "
 "the screen and the controller to Steam until you leave Big Picture"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:186
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:187
 msgid ""
 "The menu's Power lists Suspend, Restart, Power Off and Exit, also in the "
 "Flatpak with access outside the sandbox; Exit is left out when the launcher "
 "is the session itself"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:187
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:188
 msgid ""
 "The menu's Controls lets you choose which button does what, and Reset to "
 "Defaults brings the usual buttons back"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:188
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:189
 msgid ""
 "In a gamescope session started with --steam, the games the launcher starts "
 "come to the front, the launcher comes back when they end, and Return in "
 "Playing Now goes back to the game"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:189
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:190
 msgid ""
 "Guide opens the menu over a running game, as in Steam: Return, Stop, Home "
 "and Library, and the game's windows to switch between when it has more than "
 "one"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:190
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:191
 msgid ""
 "Guide + A, the ⋯ button or a right stick click opens Quick Access, over a "
 "running game too, including Network and Bluetooth; Guide on its own acts "
 "when you let go of it"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:191
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:192
 msgid ""
 "Games handed to Steam, Heroic or Lutris come to the front too and show as "
 "playing, with Return instead of Play and a Stop that closes their windows, "
 "and Steam's own window shows while it needs an answer"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:192
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:193
 msgid ""
 "Steam starts without its library window in a gamescope session, when the "
 "launcher may run commands on the host"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:193
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:194
 msgid ""
 "\"Opening Steam…\" no longer stays on screen when the store launcher never "
 "answers"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:194
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:195
 msgid "The Performance Overlay switch drives MangoApp in a gamescope session"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:195
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:196
 msgid ""
 "The RPM and DEB packages add a \"Pindu launcher\" session to gamescope-"
 "session-plus login screens, with Switch to Desktop in the Power menu"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:196
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:197
 msgid "Games started outside the Flatpak open on the launcher's own display"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:197
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:198
 msgid "Fullscreen mode can install Steam, Heroic or Lutris from Add a Store"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:198
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:199
 msgid ""
 "Wi-Fi passphrases and Bluetooth PINs are typed with the on-screen keyboard"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:199
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:200
 msgid ""
 "Once the launcher starts a game, the controller is the game's: only Guide "
 "and Guide + A reach the launcher until Guide, switching back to it or the "
 "game ending, so buttons no longer act in the game and the launcher at once"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:206
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:207
 msgid "A fix for fullscreen mode in virtual machines."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:208
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:209
 msgid ""
 "Fullscreen mode no longer crashes in a virtual machine with 3D acceleration "
 "and Venus (virtio-gpu)"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:214
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:215
 msgid ""
 "Release files for ARM (aarch64), a fix for a crash on Steam libraries, and "
 "more in the fullscreen Quick Access panel."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:216
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:217
 msgid ""
 "Flatpak, RPM and DEB release files are now built for aarch64 (ARM) as well "
 "as x86_64"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:217
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:218
 msgid "Fixed a crash when importing a Steam library with deeply nested data"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:218
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:219
 msgid "Windows games use a Proton build made for your machine's architecture"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:219
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:220
 msgid "Turning on MangoHud now explains when it cannot work inside the sandbox"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:220
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:221
 msgid ""
 "Quick Access in fullscreen mode gains Network, Bluetooth, System Update, "
 "Sound Output and Power sections"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:221
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:222
 msgid ""
 "The on-screen keyboard has capitals and symbols, and a dialog for entering "
 "passphrases"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:222
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:223
 msgid "The RPM and DEB packages now depend on GStreamer's good plug-ins"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:229
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:230
 msgid ""
 "Native packages, your own fullscreen style in Preferences, and the start of "
 "translations."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:231
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:232
 msgid ""
 "Install Pindu launcher as an RPM on Fedora 45 or a DEB on Debian testing and "
 "Ubuntu 26.10, next to the Flatpak"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:232
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:233
 msgid ""
 "Turn your own fullscreen stylesheet on, import it, open its folder or reset "
 "it in Preferences, which also lists its problems"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:233
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:234
 msgid ""
 "Without umu-launcher, Windows games now say what is missing and how to "
 "install it"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:234
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:235
 msgid ""
 "The focused cover in the first row of the fullscreen library is no longer "
 "cut off"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:235
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:236
 msgid "A first, partial Dutch translation; help translate on Weblate"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:241
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:242
 msgid ""
 "Windows games, and a fullscreen mode for playing from the couch with a "
 "controller."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:243
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:244
 msgid ""
 "Add a Windows game from its .exe or installer and play it with Proton, with "
 "launch settings and logs for each game"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:244
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:245
 msgid "Download GE-Proton and Proton-CachyOS builds from Preferences"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:245
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:246
 msgid ""
 "Run native games in the Steam Linux Runtime, and turn on MangoHud or "
 "GameMode for a game"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:246
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:247
 msgid ""
 "A fullscreen mode with Home, Library and game pages, an on-screen keyboard "
 "for search and a Quick Access panel"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:247
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:248
 msgid ""
 "Fullscreen designs, Ribbon and Panorama, with variants, and your own "
 "stylesheet"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:248
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:249
 msgid ""
 "Reduce Motion, four text sizes and a volume for navigation sounds in "
 "fullscreen mode"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:249
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:250
 msgid "Control the desktop window and its menus with a controller"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:250
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:251
 msgid "SteamGridDB art arrives as soon as you save your key"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:256
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:257
 msgid "The first release."
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:258
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:259
 msgid ""
 "One library for Steam, Heroic, Lutris, Bottles, Faugus, installed apps and "
 "games you add yourself"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:259
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:260
 msgid "Collections, favourites, Jump Back In and play history"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:260
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:261
 msgid "Artwork from your launchers, your own files or SteamGridDB"
 msgstr ""
 
-#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:261
+#: data/io.github.tim_van_oudheusden.pindu-launcher.metainfo.xml.in:262
 msgid "Search from GNOME Shell"
 msgstr ""
 
@@ -5804,7 +5882,7 @@ msgid ""
 msgstr ""
 
 #: data/ui/fullscreen_add_game.blp:91
-#: data/ui/fullscreen_proton_downloads.blp:16 data/ui/game_dialog.blp:116
+#: data/ui/fullscreen_proton_downloads.blp:16 data/ui/game_dialog.blp:145
 #: data/ui/game_page.blp:340 data/ui/preferences.blp:193
 #: data/ui/preferences.blp:271 data/ui/quick_access.blp:1787
 #: data/ui/quick_access.blp:2332
@@ -5841,7 +5919,7 @@ msgstr ""
 msgid "Sources"
 msgstr ""
 
-#: data/ui/fullscreen_health.blp:76 data/ui/game_dialog.blp:217
+#: data/ui/fullscreen_health.blp:76 data/ui/game_dialog.blp:246
 #: data/ui/health_page.blp:28 data/ui/preferences.blp:160
 #: data/ui/quick_access.blp:1887
 msgid "Artwork"
@@ -5924,94 +6002,94 @@ msgstr ""
 msgid "Game"
 msgstr ""
 
-#: data/ui/game_dialog.blp:37
-msgid "Choose the game's folder; its program, title and options come next."
-msgstr ""
-
-#: data/ui/game_dialog.blp:51
+#: data/ui/game_dialog.blp:52
 msgid "Run on the Host"
 msgstr ""
 
-#: data/ui/game_dialog.blp:52
+#: data/ui/game_dialog.blp:53
 msgid ""
 "Start the game outside the Steam Linux Runtime. This needs permission to run "
 "programs on this computer."
 msgstr ""
 
-#: data/ui/game_dialog.blp:57
+#: data/ui/game_dialog.blp:58
 msgid "Game Folder"
 msgstr ""
 
-#: data/ui/game_dialog.blp:58
+#: data/ui/game_dialog.blp:59
 msgid "None chosen"
 msgstr ""
 
-#: data/ui/game_dialog.blp:82 data/ui/game_page.blp:359
-msgid "Arguments"
+#: data/ui/game_dialog.blp:78
+msgid "Installed Flatpak"
 msgstr ""
 
-#: data/ui/game_dialog.blp:87
+#: data/ui/game_dialog.blp:93
+msgid "Which Flatpak installation to run from"
+msgstr ""
+
+#: data/ui/game_dialog.blp:116
 msgid "Working Folder (empty for the program's folder)"
 msgstr ""
 
-#: data/ui/game_dialog.blp:94
+#: data/ui/game_dialog.blp:123
 msgid ""
 "Windows games run through Proton, each in a prefix: a folder that holds its "
 "Windows files and saves."
 msgstr ""
 
-#: data/ui/game_dialog.blp:99
+#: data/ui/game_dialog.blp:128
 msgid "umu-launcher Is Not Installed"
 msgstr ""
 
-#: data/ui/game_dialog.blp:100
+#: data/ui/game_dialog.blp:129
 msgid "Windows games and their installers run through it"
 msgstr ""
 
-#: data/ui/game_dialog.blp:122 data/ui/game_page.blp:346
+#: data/ui/game_dialog.blp:151 data/ui/game_page.blp:346
 msgid "Prefix"
 msgstr ""
 
-#: data/ui/game_dialog.blp:127
+#: data/ui/game_dialog.blp:156
 msgid "Use a New Prefix"
 msgstr ""
 
-#: data/ui/game_dialog.blp:139 data/ui/game_page.blp:351
+#: data/ui/game_dialog.blp:168 data/ui/game_page.blp:351
 msgid "C_hoose…"
 msgstr ""
 
-#: data/ui/game_dialog.blp:147
+#: data/ui/game_dialog.blp:176
 msgid "Installer"
 msgstr ""
 
-#: data/ui/game_dialog.blp:157
+#: data/ui/game_dialog.blp:186
 msgid "_Run Installer…"
 msgstr ""
 
-#: data/ui/game_dialog.blp:168
+#: data/ui/game_dialog.blp:197
 msgid ""
 "Changes are kept when the library is imported again. Clear a field to "
 "restore its original value."
 msgstr ""
 
-#: data/ui/game_dialog.blp:177 data/ui/game_page.blp:250
+#: data/ui/game_dialog.blp:206 data/ui/game_page.blp:250
 msgid "Developer"
 msgstr ""
 
-#: data/ui/game_dialog.blp:182
+#: data/ui/game_dialog.blp:211
 msgid "Categories, Separated by Commas"
 msgstr ""
 
-#: data/ui/game_dialog.blp:187
+#: data/ui/game_dialog.blp:216
 msgid "Release Year"
 msgstr ""
 
-#: data/ui/game_dialog.blp:194 data/ui/game_dialog.blp:207
+#: data/ui/game_dialog.blp:223 data/ui/game_dialog.blp:236
 #: data/ui/game_page.blp:302
 msgid "Description"
 msgstr ""
 
-#: data/ui/game_dialog.blp:218
+#: data/ui/game_dialog.blp:247
 msgid ""
 "Pick an image file or paste a web address. Art you pick is used instead of "
 "the launcher's."
@@ -6102,7 +6180,7 @@ msgstr ""
 msgid "Search Games"
 msgstr ""
 
-#: data/ui/get_games_page.blp:108
+#: data/ui/get_games_page.blp:119
 msgid "Results"
 msgstr ""
 
@@ -6491,11 +6569,6 @@ msgstr ""
 #: data/ui/quick_access.blp:200 data/ui/quick_access.blp:203
 #: data/ui/quick_access.blp:221
 msgid "Design"
-msgstr ""
-
-#: data/ui/quick_access.blp:268 data/ui/quick_access.blp:271
-#: data/ui/quick_access.blp:289
-msgid "System"
 msgstr ""
 
 #: data/ui/quick_access.blp:302 data/ui/quick_access.blp:305

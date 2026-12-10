@@ -43,6 +43,7 @@ template $PinduGameDialog: Adw.Dialog {
               strings [
                 _("Native"),
                 _("Windows"),
+                _("Flatpak"),
               ]
             };
           }
@@ -71,6 +72,34 @@ template $PinduGameDialog: Adw.Dialog {
             sensitive: false;
 
             model: StringList executables {};
+          }
+
+          Adw.ComboRow flatpak_row {
+            title: _("Installed Flatpak");
+            enable-search: true;
+            visible: false;
+
+            model: StringList flatpaks {};
+          }
+
+          Adw.EntryRow flatpak_id_row {
+            title: _("Flatpak App ID");
+            visible: false;
+            changed => $flatpak_id_changed() swapped;
+          }
+
+          Adw.ComboRow flatpak_installation_row {
+            title: _("Installation");
+            subtitle: _("Which Flatpak installation to run from");
+            visible: false;
+
+            model: StringList {
+              strings [
+                _("Automatic"),
+                _("User"),
+                _("System"),
+              ]
+            };
           }
 
           Adw.EntryRow title_row {

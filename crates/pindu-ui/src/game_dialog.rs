@@ -1,9 +1,10 @@
-//! The Add Game and Edit Game dialog. Games added by hand get their type (native or
-//! Windows), folder, program, title and options here, native games whether they run on
-//! the host instead of in the Steam Linux Runtime, and Windows games their Proton build,
-//! prefix and installer, with a note when umu-launcher is missing; every game can get its
-//! own cover, banner and logo, and, when edited, its own title, developer, genres, release
-//! year and description (`pindu_core::metadata::edit_by_user`).
+//! The Add Game and Edit Game dialog. Games added by hand get their type (native,
+//! Windows or Flatpak), folder and program or Flatpak app ID, title and options here,
+//! native games whether they run on the host instead of in the Steam Linux Runtime,
+//! Windows games their Proton build, prefix and installer, with a note when umu-launcher
+//! is missing, and Flatpak games their installation and extra launch arguments; every
+//! game can get its own cover, banner and logo, and, when edited, its own title,
+//! developer, genres, release year and description (`pindu_core::metadata::edit_by_user`).
 
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
@@ -14,12 +15,15 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::{gio, glib};
-use pindu_core::manual::{self, ManualGame, WindowsOptions};
+use pindu_core::add_store::Installation;
+use pindu_core::get_games::is_app_id;
+use pindu_core::manual::{self, FlatpakOptions, ManualGame, WindowsOptions};
 use pindu_core::metadata::{Metadata, NotAYear};
 use pindu_core::model::{ArtLayout, ArtOrigin, GameId, Source};
 use pindu_core::paths::{default_library_db_path, default_user_art_dir};
 use pindu_core::pe::{self, Icon};
 use pindu_core::proton::Defaults;
+use pindu_core::sources::desktop::{self, InstalledFlatpak};
 use pindu_core::store::{Store, StoreError};
 
 use crate::artwork_dialog::{ArtworkDialog, PickerGame};
@@ -36,6 +40,13 @@ pub use pindu_core::manual::Mode;
 
 /// The Windows row of the Type list; the native one comes first.
 const WINDOWS: u32 = 1;
+/// The Flatpak row of the Type list.
+const FLATPAK: u32 = 2;
+
+/// Rows of the Flatpak installation list: Automatic, User (`--user`), System (`--system`).
+const INSTALL_AUTO: u32 = 0;
+const INSTALL_USER: u32 = 1;
+const INSTALL_SYSTEM: u32 = 2;
 
 /// A pending change to the user's art in one layout.
 #[derive(Debug, Clone)]
@@ -66,6 +77,24 @@ mod imp {
         pub executable_row: TemplateChild<adw::ComboRow>,
         #[template_child]
         pub executables: TemplateChild<gtk::StringList>,
+        #[template_child]
+        pub flatpak_row: TemplateChild<adw::ComboRow>,
+        #[template_child]
+        pub flatpaks: TemplateChild<gtk::StringList>,
+        #[template_child]
+        pub flatpak_id_row: TemplateChild<adw::EntryRow>,
+        #[template_child]
+        pub flatpak_installation_row: TemplateChild<adw::ComboRow>,
+        /// The selected Flatpak app's icon, at the start of the Installed Flatpak row
+        /// while there is one.
+        pub flatpak_icon_widget: gtk::Image,
+        /// The installed Flatpaks listed in `flatpak_row`, after the first "Custom" item.
+        pub installed_flatpaks: RefCell<Vec<InstalledFlatpak>>,
+        /// The selected Flatpak app's exported icon, stored as the game's icon on add.
+        pub flatpak_icon: RefCell<Option<Icon>>,
+        /// Guards against re-entrant selection updates between `flatpak_row` and
+        /// `flatpak_id_row`.
+        pub filling_flatpak: Cell<bool>,
         #[template_child]
         pub title_row: TemplateChild<adw::EntryRow>,
         #[template_child]
@@ -180,6 +209,11 @@ mod imp {
         }
 
         #[template_callback]
+        fn flatpak_id_changed(&self) {
+            self.obj().flatpak_id_changed();
+        }
+
+        #[template_callback]
         fn release_year_changed(&self) {
             self.obj().release_year_changed();
         }
@@ -221,6 +255,18 @@ mod imp {
                 dialog,
                 move |_| dialog.kind_changed()
             ));
+            self.flatpak_row.connect_selected_notify(glib::clone!(
+                #[weak]
+                dialog,
+                move |_| dialog.flatpak_selected()
+            ));
+            self.flatpak_installation_row
+                .connect_selected_notify(glib::clone!(
+                    #[weak]
+                    dialog,
+                    move |_| dialog.update_save_button()
+                ));
+            dialog.load_installed_flatpaks();
             dialog.set_prefix(None);
             self.umu_row.set_visible(!proton_launch::umu_installed());
             self.umu_link.set_uri(proton_launch::UMU_INSTALL_URI);
@@ -347,6 +393,16 @@ impl GameDialog {
         imp.arguments_row.set_text(&form.arguments);
         imp.working_dir_row.set_text(&form.working_dir);
         imp.host_row.set_active(form.host);
+        if let Some(flatpak) = &form.flatpak {
+            imp.filling_flatpak.set(true);
+            imp.flatpak_id_row.set_text(&flatpak.app_id);
+            imp.flatpak_installation_row
+                .set_selected(installation_index(flatpak.installation));
+            imp.filling_flatpak.set(false);
+            imp.kind_row.set_selected(FLATPAK);
+            self.sync_flatpak_selection();
+            return;
+        }
         if let Some(windows) = &form.windows {
             self.proton().select(windows.proton_version.clone());
             self.set_prefix(windows.prefix.clone());
@@ -435,17 +491,225 @@ impl GameDialog {
         self.imp().kind_row.selected() == WINDOWS
     }
 
-    /// Native and Windows games list different programs and have different options.
+    fn is_flatpak(&self) -> bool {
+        self.imp().kind_row.selected() == FLATPAK
+    }
+
+    fn selected_flatpak_installation(&self) -> Option<Installation> {
+        match self.imp().flatpak_installation_row.selected() {
+            INSTALL_USER => Some(Installation::User),
+            INSTALL_SYSTEM => Some(Installation::System),
+            _ => None,
+        }
+    }
+
+    /// Native, Windows and Flatpak games show different pickers and options.
     fn kind_changed(&self) {
         let imp = self.imp();
-        imp.windows_group.set_visible(self.is_windows());
-        imp.host_row.set_visible(!self.is_windows());
-        let local = imp.local_folder.borrow().clone();
-        if let Some(local) = local {
-            self.list_programs(local, self.selected_executable());
+        let windows = self.is_windows();
+        let flatpak = self.is_flatpak();
+        imp.windows_group.set_visible(windows);
+        imp.host_row.set_visible(!windows && !flatpak);
+        imp.folder_row.set_visible(!flatpak);
+        imp.executable_row.set_visible(!flatpak);
+        imp.working_dir_row.set_visible(!flatpak);
+        imp.flatpak_row
+            .set_visible(flatpak && !imp.installed_flatpaks.borrow().is_empty());
+        imp.flatpak_id_row.set_visible(flatpak);
+        imp.flatpak_installation_row.set_visible(flatpak);
+        imp.game_group.set_description(Some(&if flatpak {
+            gettext(
+                "Choose an installed Flatpak or enter its app ID, then set its title and any \
+                 arguments.",
+            )
+        } else {
+            gettext("Choose the game's folder; its program, title and options come next.")
+        }));
+        if !flatpak {
+            let local = imp.local_folder.borrow().clone();
+            if let Some(local) = local {
+                self.list_programs(local, self.selected_executable());
+            }
         }
         self.read_program();
         self.update_save_button();
+    }
+
+    /// Reads the installed Flatpak apps off the main thread for the Flatpak dropdown.
+    fn load_installed_flatpaks(&self) {
+        let dialog = self.downgrade();
+        glib::spawn_future_local(async move {
+            let apps = file_service::installed_flatpaks().await;
+            let Some(dialog) = dialog.upgrade() else {
+                return;
+            };
+            let mut counts: HashMap<&str, usize> = HashMap::new();
+            for app in &apps {
+                *counts.entry(app.app_id.as_str()).or_insert(0) += 1;
+            }
+            let mut labels = vec![gettext("Custom App ID")];
+            for app in &apps {
+                let duplicate = counts.get(app.app_id.as_str()).copied().unwrap_or(0) > 1;
+                labels.push(flatpak_row_label(app, duplicate));
+            }
+            let imp = dialog.imp();
+            imp.filling_flatpak.set(true);
+            let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+            imp.flatpaks.splice(0, imp.flatpaks.n_items(), &refs);
+            imp.flatpak_row.set_selected(0);
+            imp.installed_flatpaks.replace(apps);
+            imp.filling_flatpak.set(false);
+            imp.flatpak_row
+                .set_visible(dialog.is_flatpak() && !imp.installed_flatpaks.borrow().is_empty());
+            dialog.sync_flatpak_selection();
+        });
+    }
+
+    /// Picking an installed Flatpak fills its app ID, installation, default title and icon.
+    fn flatpak_selected(&self) {
+        let imp = self.imp();
+        if imp.filling_flatpak.get() {
+            return;
+        }
+        self.clear_flatpak_icon();
+        let selected = imp.flatpak_row.selected();
+        if selected == 0 {
+            self.update_save_button();
+            return;
+        }
+        let app = imp
+            .installed_flatpaks
+            .borrow()
+            .get((selected - 1) as usize)
+            .cloned();
+        let Some(app) = app else {
+            return;
+        };
+        imp.filling_flatpak.set(true);
+        imp.flatpak_id_row.set_text(&app.app_id);
+        imp.flatpak_installation_row
+            .set_selected(installation_index(Some(app.installation)));
+        imp.filling_flatpak.set(false);
+        self.validate_flatpak_id();
+        let current = imp.title_row.text();
+        if current.is_empty() || imp.auto_title.borrow().as_deref() == Some(current.as_str()) {
+            self.set_auto_title(&app.name);
+        }
+        if let Some(icon_path) = app.icon {
+            self.load_flatpak_icon(app.app_id, icon_path);
+        }
+        self.update_save_button();
+    }
+
+    /// Marks the Flatpak app ID row while it holds text that is not a valid app ID, and
+    /// syncs the dropdown and default title when the user edits it.
+    fn flatpak_id_changed(&self) {
+        self.validate_flatpak_id();
+        let imp = self.imp();
+        if !imp.filling_flatpak.get() {
+            self.sync_flatpak_selection();
+            let text = imp.flatpak_id_row.text();
+            let id = text.trim();
+            if is_app_id(id) {
+                let current = imp.title_row.text();
+                if current.is_empty()
+                    || imp.auto_title.borrow().as_deref() == Some(current.as_str())
+                {
+                    let title = imp
+                        .installed_flatpaks
+                        .borrow()
+                        .iter()
+                        .find(|app| app.app_id == id)
+                        .map(|app| app.name.clone())
+                        .unwrap_or_else(|| desktop::flatpak_default_title(id));
+                    self.set_auto_title(&title);
+                }
+            }
+        }
+        self.update_save_button();
+    }
+
+    /// Marks the Flatpak app ID row while it holds non-empty text that is not a valid app ID.
+    fn validate_flatpak_id(&self) {
+        let row = self.imp().flatpak_id_row.get();
+        let text = row.text();
+        let id = text.trim();
+        let accessible = row.upcast_ref::<gtk::Widget>();
+        if id.is_empty() || is_app_id(id) {
+            row.remove_css_class("error");
+            accessible.reset_state(gtk::AccessibleState::Invalid);
+        } else {
+            row.add_css_class("error");
+            accessible.update_state(&[gtk::accessible::State::Invalid(
+                gtk::AccessibleInvalidState::True,
+            )]);
+        }
+    }
+
+    /// Selects the installed Flatpak matching the current app ID (and installation when set)
+    /// without changing the typed fields, and loads or clears its icon.
+    fn sync_flatpak_selection(&self) {
+        let imp = self.imp();
+        let text = imp.flatpak_id_row.text();
+        let id = text.trim();
+        let installation = self.selected_flatpak_installation();
+        let matched = {
+            let apps = imp.installed_flatpaks.borrow();
+            let index = apps
+                .iter()
+                .position(|app| app.app_id == id && installation == Some(app.installation))
+                .or_else(|| apps.iter().position(|app| app.app_id == id));
+            index.map(|index| (index, apps[index].clone()))
+        };
+        imp.filling_flatpak.set(true);
+        imp.flatpak_row
+            .set_selected(matched.as_ref().map_or(0, |(index, _)| (*index + 1) as u32));
+        imp.filling_flatpak.set(false);
+        self.clear_flatpak_icon();
+        if let Some((_, app)) = matched
+            && let Some(icon_path) = app.icon
+        {
+            self.load_flatpak_icon(app.app_id, icon_path);
+        }
+    }
+
+    fn clear_flatpak_icon(&self) {
+        let imp = self.imp();
+        imp.flatpak_icon.replace(None);
+        if imp.flatpak_icon_widget.parent().is_some() {
+            imp.flatpak_row.remove(&imp.flatpak_icon_widget);
+        }
+    }
+
+    /// Reads and previews an installed Flatpak's exported icon off the main thread.
+    fn load_flatpak_icon(&self, app_id: String, icon_path: PathBuf) {
+        let dialog = self.downgrade();
+        glib::spawn_future_local(async move {
+            let Some(icon) = file_service::read_icon(icon_path).await else {
+                return;
+            };
+            let texture = crate::widgets::textures::decode_bytes(&icon.bytes)
+                .await
+                .inspect_err(|error| {
+                    glib::g_debug!("pindu", "Could not read the icon of {app_id}: {error}")
+                })
+                .ok();
+            let Some(dialog) = dialog.upgrade() else {
+                return;
+            };
+            let imp = dialog.imp();
+            if imp.flatpak_id_row.text().trim() != app_id {
+                return;
+            }
+            if let Some(texture) = texture {
+                imp.flatpak_icon_widget.set_paintable(Some(&texture));
+                imp.flatpak_icon_widget.set_pixel_size(32);
+                if imp.flatpak_icon_widget.parent().is_none() {
+                    imp.flatpak_row.add_prefix(&imp.flatpak_icon_widget);
+                }
+            }
+            imp.flatpak_icon.replace(Some(icon));
+        });
     }
 
     fn choose_folder(&self) {
@@ -757,6 +1021,25 @@ impl GameDialog {
 
     fn form(&self) -> Option<ManualGame> {
         let imp = self.imp();
+        if self.is_flatpak() {
+            let app_id = imp.flatpak_id_row.text().trim().to_owned();
+            if !is_app_id(&app_id) {
+                return None;
+            }
+            return Some(ManualGame {
+                title: imp.title_row.text().to_string(),
+                folder: PathBuf::new(),
+                executable: String::new(),
+                arguments: imp.arguments_row.text().to_string(),
+                working_dir: String::new(),
+                host: false,
+                windows: None,
+                flatpak: Some(FlatpakOptions {
+                    app_id,
+                    installation: self.selected_flatpak_installation(),
+                }),
+            });
+        }
         let windows = self.is_windows();
         let host = !windows && imp.host_row.is_active();
         let folder = if host {
@@ -775,6 +1058,7 @@ impl GameDialog {
                 proton_version: self.selected_proton(),
                 prefix: imp.prefix.borrow().clone(),
             }),
+            flatpak: None,
         })
     }
 
@@ -988,11 +1272,24 @@ impl GameDialog {
             .filter(|form| imp.original_form.borrow().as_ref() != Some(form));
         let art: Vec<(ArtLayout, ArtChange)> = imp.art.borrow().clone().into_iter().collect();
         let details = self.changed_details();
-        // A program's icon is only kept for Windows games, whose programs carry one.
-        let icon = form
-            .as_ref()
-            .and_then(|form| form.windows.as_ref())
-            .and_then(|_| imp.exe_icon.borrow().clone());
+        // Keep the Flatpak's exported icon on add (or when switching to a different
+        // Flatpak app), and a Windows program's icon for Windows games.
+        let flatpak_app_changed = match (&mode, &form, &*imp.original_form.borrow()) {
+            (Mode::Add, Some(new_form), _) => new_form.flatpak.is_some(),
+            (Mode::Edit { .. }, Some(new_form), Some(old_form)) => {
+                new_form.flatpak.is_some()
+                    && new_form.flatpak.as_ref().map(|flatpak| &flatpak.app_id)
+                        != old_form.flatpak.as_ref().map(|flatpak| &flatpak.app_id)
+            }
+            _ => false,
+        };
+        let icon = if flatpak_app_changed {
+            imp.flatpak_icon.borrow().clone()
+        } else {
+            form.as_ref()
+                .and_then(|form| form.windows.as_ref())
+                .and_then(|_| imp.exe_icon.borrow().clone())
+        };
         let title = imp.title_row.text().to_string();
         imp.save_button.set_sensitive(false);
         let defaults = proton_launch::defaults();
@@ -1088,6 +1385,31 @@ fn is_failure(error: &manual::ManualError) -> bool {
     )
 }
 
+/// The index in `flatpak_installation_row` for `installation`.
+fn installation_index(installation: Option<Installation>) -> u32 {
+    match installation {
+        None => INSTALL_AUTO,
+        Some(Installation::User) => INSTALL_USER,
+        Some(Installation::System) => INSTALL_SYSTEM,
+    }
+}
+
+/// How an installed Flatpak appears in the Installed Flatpak dropdown, including its
+/// installation when the same app ID is installed in both user and system exports.
+fn flatpak_row_label(app: &InstalledFlatpak, duplicate: bool) -> String {
+    let install = match app.installation {
+        Installation::User => gettext("User"),
+        Installation::System => gettext("System"),
+    };
+    if duplicate {
+        format!("{} ({install}) — {}", app.name, app.app_id)
+    } else if app.name == app.app_id {
+        app.app_id.clone()
+    } else {
+        format!("{} — {}", app.name, app.app_id)
+    }
+}
+
 /// The game the editor loads, or the error to show when it was removed after the dialog
 /// opened and before this read, which leaves the details nothing to show.
 fn require_game<T>(game: Option<T>) -> Result<T, String> {
@@ -1121,6 +1443,7 @@ mod tests {
     fn a_form_the_user_can_correct_is_not_logged() {
         assert!(!is_failure(&manual::ManualError::NoTitle));
         assert!(!is_failure(&manual::ManualError::NoExecutable));
+        assert!(!is_failure(&manual::ManualError::InvalidFlatpakAppId));
         assert!(!is_failure(&manual::ManualError::Arguments(
             "quote".to_owned()
         )));
