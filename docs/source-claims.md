@@ -88,6 +88,7 @@ Bottles is read by the bundled `pindu-import-bottles` helper. `crates/pindu-impo
 | Native programs, and Windows games or installers | Test: `src/manual.rs` `adding_a_game_stores_it_with_its_command`, `a_windows_game_runs_through_proton_in_a_prefix_of_its_own`, `an_installer_gets_a_new_prefix_in_the_prefixes_folder`; `src/add_game.rs` `the_route_says_which_files_the_picker_takes_and_whether_the_game_runs_on_proton` |
 | Native ones in the Steam Linux Runtime in the sandbox, or on the host if you choose | Test: `src/manual.rs` `a_native_game_runs_on_the_host_only_when_the_user_chooses_it`; `src/launch.rs` `runtime_native_games_run_in_the_steam_linux_runtime_through_umu`; `src/permissions.rs` `only_games_we_start_on_the_host_need_host_spawn` |
 | Windows ones with Proton in the sandbox | Test: `src/launch.rs` `proton_games_run_through_umu_with_their_launch_config`. Hardware: Game added by hand |
+| And installed Flatpaks, with `flatpak run` on the host, which needs host access | Test: `src/manual.rs` `adding_a_flatpak_game_runs_flatpak_with_its_installation_and_extra_arguments`, `a_flatpak_game_launches_on_the_host_and_round_trips_through_a_backup`; `src/add_game.rs` `a_flatpak_game_picks_from_installed_flatpaks_straight_to_details`; `import/desktop.rs` `installed_flatpaks_lists_user_and_system_exports_including_non_games_and_skips_ours`; `src/permissions.rs` `only_games_we_start_on_the_host_need_host_spawn` |
 
 ## Every source
 

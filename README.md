@@ -52,6 +52,7 @@ and behaves like the rest of GNOME.
 - You can add a Windows game, or its installer, by hand. It runs with Proton through
   [umu](https://github.com/Open-Wine-Components/umu-launcher) in a prefix of its own. Preferences and fullscreen mode's
   Quick Access download GE-Proton and Proton-CachyOS builds, and MangoHud and GameMode can be turned on per game.
+  An installed Flatpak, a game or not, can be added by hand too, with launch arguments of your own.
 - **Start Safely**, in a game's page menu or in fullscreen mode's options, starts a game Pindu runs itself once without
   its wrappers, MangoHud, GameMode or its own environment variables. It keeps a log, as **Play with Logs** does, so you
   can tell a broken overlay or wrapper from a broken game. The game's saved settings do not change. When the last
@@ -131,7 +132,7 @@ and behaves like the rest of GNOME.
 | Legendary, the standalone client, native only | Installed Epic Games Store games that Heroic does not already list | On the host with `legendary launch` ([needs host access](#starting-games-on-the-host)) |
 | itch, native or Flatpak | Games installed through the itch app, with their playtime | Through the itch app |
 | Desktop entries and Flatpaks | Games installed as apps | On the host ([needs host access](#starting-games-on-the-host)) |
-| Added by hand | Native programs, and Windows games or installers | Native ones in the Steam Linux Runtime in the sandbox, or on the host if you choose; Windows ones with Proton in the sandbox |
+| Added by hand | Native programs, Windows games or installers, and installed Flatpaks | Native ones in the Steam Linux Runtime in the sandbox, or on the host if you choose; Windows ones with Proton in the sandbox; Flatpaks with `flatpak run` on the host ([needs host access](#starting-games-on-the-host)) |
 
 [Source claims](docs/source-claims.md) lists each claim this section makes and the test or check that covers it.
 
@@ -648,7 +649,7 @@ controller alone.
 ### Add a Game
 
 **Add a Game** in Quick Access (in Quick and in Manage) adds a game by hand without leaving fullscreen mode, with a
-controller alone. Choose a native game, an installed Windows game or a Windows installer, then:
+controller alone. Choose a native game, an installed Windows game, a Windows installer or a Flatpak, then:
 
 - Pick the game's folder, or the installer, in a picker that fullscreen mode draws itself. It starts at the Games
   folder, your home folder and the drives the system has mounted under `/run/media/<user>`, and lists only folders
@@ -659,10 +660,14 @@ controller alone. Choose a native game, an installed Windows game or a Windows i
   installed.
 - Pick the game's program from the ones found in its folder. The title is filled in from the program's name, and you
   can change it with the on-screen keyboard.
+- For a Flatpak, pick one of the apps installed for you or for the system, or type its app ID. Choose the Automatic,
+  User or System installation, and type any arguments to pass after the app ID. The game runs on the host with
+  `flatpak run`, which needs [host access](#starting-games-on-the-host).
 
 The last step picks a Windows game's Proton build from the same list as Performance: the default first, then the
-builds on this machine, newest first. The game runs through umu, as on the desktop. Arguments, the working folder,
-host spawn, a prefix of your choice and art are set in the desktop's Add Game and Edit dialogs.
+builds on this machine, newest first. The game runs through umu, as on the desktop. A native or Windows game's
+arguments, working folder, host spawn, a prefix of your choice and art are set in the desktop's Add Game and Edit
+dialogs, which also add Flatpaks.
 
 ### Controllers
 
