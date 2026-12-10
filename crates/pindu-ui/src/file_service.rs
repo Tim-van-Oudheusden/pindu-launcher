@@ -94,8 +94,19 @@ pub async fn fetch_image(address: &str) -> Result<PickedImage, String> {
     }
     let session = crate::config::http_session(crate::config::USER_AGENT);
     let message = soup::Message::from_uri("GET", &uri);
+    download_image(&session, &message).await
+}
+
+/// Sends `message` on `session` and reads its answer as art, the check every web image
+/// goes through: the headers must pass [`art::accept_answer`] before the body is read,
+/// and reading stops once the body passes [`MAX_ART_BYTES`]. The extension comes from the
+/// answer's content type. On a refusal `message` still holds the status it answered with.
+pub(crate) async fn download_image(
+    session: &soup::Session,
+    message: &soup::Message,
+) -> Result<PickedImage, String> {
     let input = session
-        .send_future(&message, glib::Priority::DEFAULT)
+        .send_future(message, glib::Priority::DEFAULT)
         .await
         .map_err(|error| error.to_string())?;
     let content_type = message
