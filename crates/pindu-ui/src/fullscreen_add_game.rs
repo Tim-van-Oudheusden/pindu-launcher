@@ -1,13 +1,12 @@
 //! Fullscreen mode's Add Game, which Quick Access's Add a Game opens: a dialog with
 //! its own Blueprint (`data/ui/fullscreen_add_game.blp`) that a controller alone gets
-//! through. It asks what kind of game to add (native, an installed Windows game, or a
-//! Windows installer to run first), picks the game's folder or the installer with a picker
-//! fullscreen mode draws itself, as a portal's file chooser cannot be driven with a
-//! controller, then the game's program, and takes the title, prefilled from the program,
-//! from the on-screen keyboard (`secret_dialog`). A Windows game's Proton build is picked
-//! from the list Quick Access's Performance level shows (`fullscreen_proton`), the default
-//! first, and the game runs through umu as on the desktop; arguments and the working
-//! folder stay the desktop dialog's.
+//! through. It asks what kind of game to add (native, an installed Windows game, a
+//! Windows installer to run first, or a Flatpak app), picks the game's folder, installer
+//! or installed Flatpak (or enters a Flatpak app ID), then the game's program, and takes
+//! the title (and, for a Flatpak, any extra launch arguments) from the on-screen keyboard
+//! (`secret_dialog`). A Windows game's Proton build is picked from the list Quick Access's
+//! Performance level shows (`fullscreen_proton`), the default first, and the game runs
+//! through umu as on the desktop.
 //!
 //! Which step shows and where B goes back to is `pindu_core::add_game`; what the picker
 //! lists is `pindu_core::file_picker`, read through `file_service`, so the picker shows
@@ -15,6 +14,7 @@
 //! stores it (`game_dialog::save_to_store`).
 
 use std::cell::{Cell, OnceCell, RefCell};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -23,16 +23,20 @@ use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::{gio, glib};
 use pindu_core::add_game::{Flow, Route, Step};
+use pindu_core::add_store::Installation;
 use pindu_core::file_picker::{Accept, Entry, EntryKind, Place, PlaceKind};
-use pindu_core::manual::{self, ManualGame, WindowsOptions};
+use pindu_core::get_games::is_app_id;
+use pindu_core::manual::{self, FlatpakOptions, ManualGame, WindowsOptions};
 use pindu_core::paths::home_relative;
 use pindu_core::pe::Icon;
+use pindu_core::sources::desktop::{self, InstalledFlatpak};
 
 use crate::file_service;
 use crate::fullscreen_proton::ProtonChecks;
 use crate::game_dialog::{Mode, save_to_store};
 use crate::proton_choice::FirstChoice;
 use crate::proton_launch;
+use crate::widgets::textures;
 use crate::window::PinduWindow;
 
 /// What a row of the list does when it is activated.
@@ -48,6 +52,16 @@ pub enum RowAction {
     Installer(PathBuf),
     /// Takes this program, relative to the game's folder, as the game's.
     Program(String),
+    /// Enters a Flatpak app ID by hand on the Flatpak picker step.
+    EnterFlatpakId,
+    /// Picks an installed Flatpak app.
+    Flatpak(InstalledFlatpak),
+    /// Edits the Flatpak app ID on the last step.
+    FlatpakAppId,
+    /// Cycles the Flatpak installation (`Automatic`, `User`, `System`) on the last step.
+    FlatpakInstallation,
+    /// Types launch arguments passed after the Flatpak app ID.
+    Arguments,
     /// Types the title.
     Title,
     /// Nothing: the row only tells something.
@@ -97,10 +111,18 @@ mod imp {
         pub program: RefCell<Option<String>>,
         /// The prefix an installer ran in, which the game keeps.
         pub prefix: RefCell<Option<PathBuf>>,
+        /// The installed Flatpak apps last read for the Flatpak picker.
+        pub installed_flatpaks: RefCell<Vec<InstalledFlatpak>>,
+        /// The chosen or entered Flatpak app ID.
+        pub flatpak_app_id: RefCell<Option<String>>,
+        /// The Flatpak installation to pass (`--user` or `--system`), or `None` for automatic.
+        pub flatpak_installation: Cell<Option<Installation>>,
+        /// Extra launch arguments passed after the Flatpak app ID.
+        pub arguments: RefCell<String>,
         /// The game's title, and whether the user typed it rather than took the program's.
         pub title: RefCell<String>,
         pub title_typed: Cell<bool>,
-        /// A Windows program's own icon, which becomes the game's.
+        /// A Windows program's or Flatpak app's own icon, which becomes the game's.
         pub icon: RefCell<Option<Icon>>,
         /// A Windows game's Proton build, listed the first time the last step shows.
         pub proton: OnceCell<Rc<ProtonChecks>>,
@@ -206,6 +228,12 @@ impl PinduFullscreenAddGame {
         match action {
             RowAction::Route(route) => {
                 imp.prefix.replace(None);
+                imp.flatpak_app_id.replace(None);
+                imp.flatpak_installation.set(None);
+                imp.arguments.borrow_mut().clear();
+                imp.title.borrow_mut().clear();
+                imp.title_typed.set(false);
+                imp.icon.replace(None);
                 imp.flow.borrow_mut().choose_route(route);
                 self.show_step();
             }
@@ -216,6 +244,11 @@ impl PinduFullscreenAddGame {
             RowAction::UseFolder => self.use_folder(),
             RowAction::Installer(installer) => self.run_installer(installer),
             RowAction::Program(program) => self.choose_program(program),
+            RowAction::EnterFlatpakId => self.ask_flatpak_id(true),
+            RowAction::Flatpak(app) => self.choose_flatpak(app),
+            RowAction::FlatpakAppId => self.ask_flatpak_id(false),
+            RowAction::FlatpakInstallation => self.cycle_flatpak_installation(),
+            RowAction::Arguments => self.ask_arguments(),
             RowAction::Title => self.ask_title(),
             RowAction::Info => {}
         }
@@ -296,6 +329,7 @@ impl PinduFullscreenAddGame {
                     .collect();
                 self.add_rows(rows);
             }
+            Step::Flatpaks => self.show_flatpaks(shown),
             Step::Details => self.show_details(),
         }
         if let Some(window) = self.window() {
@@ -339,8 +373,40 @@ impl PinduFullscreenAddGame {
         );
     }
 
-    /// The title and the program, a Windows game's Proton build, and Add, which has the
-    /// focus once there is a title.
+    /// Lists installed Flatpaks after a row that enters any app ID by hand.
+    fn show_flatpaks(&self, shown: u64) {
+        self.show_heading(
+            &gettext("Choose a Flatpak App"),
+            Some(&gettext(
+                "Pick an installed Flatpak or enter an app ID by hand.",
+            )),
+        );
+        self.when_listed(shown, file_service::installed_flatpaks(), |dialog, apps| {
+            dialog.imp().installed_flatpaks.replace(apps.clone());
+            let mut counts: HashMap<String, usize> = HashMap::new();
+            for app in &apps {
+                *counts.entry(app.app_id.clone()).or_insert(0) += 1;
+            }
+            let mut rows = vec![(
+                action_row(
+                    &gettext("Enter App ID…"),
+                    Some(&gettext("Type a Flatpak app ID, such as org.example.Game")),
+                    "document-edit-symbolic",
+                    true,
+                )
+                .upcast(),
+                RowAction::EnterFlatpakId,
+            )];
+            for app in apps {
+                let duplicate = counts.get(&app.app_id).copied().unwrap_or(0) > 1;
+                rows.push(flatpak_row(app, duplicate));
+            }
+            dialog.add_rows(rows);
+        });
+    }
+
+    /// The title and the program (or Flatpak app ID, installation and arguments), a Windows
+    /// game's Proton build, and Add, which has the focus once the game is ready.
     fn show_details(&self) {
         let imp = self.imp();
         let title = imp.title.borrow().clone();
@@ -351,22 +417,58 @@ impl PinduFullscreenAddGame {
             "document-edit-symbolic",
             false,
         );
-        let program = imp.program.borrow().clone().unwrap_or_default();
-        let program_row = info_row(&gettext("Program"), &program);
-        self.add_rows(vec![
-            (title_row.upcast(), RowAction::Title),
-            (program_row.upcast(), RowAction::Info),
-        ]);
-        if self.route().windows() {
-            imp.proton
-                .get_or_init(|| ProtonChecks::new(&imp.proton_builds, FirstChoice::Default, None));
-            imp.proton_title.set_visible(true);
-            imp.proton_builds.set_visible(true);
-        }
-        let has_title = !title.trim().is_empty();
-        imp.add_row.set_sensitive(has_title);
+        let ready = if self.route() == Route::Flatpak {
+            let app_id = imp.flatpak_app_id.borrow().clone().unwrap_or_default();
+            let app_id_row = action_row(
+                &gettext("Flatpak App ID"),
+                Some(&app_id),
+                "package-x-generic-symbolic",
+                false,
+            );
+            let installation_row = action_row(
+                &gettext("Installation"),
+                Some(&flatpak_installation_label(imp.flatpak_installation.get())),
+                "folder-symbolic",
+                false,
+            );
+            let arguments = imp.arguments.borrow().clone();
+            let arguments_subtitle = if arguments.trim().is_empty() {
+                gettext("None")
+            } else {
+                arguments
+            };
+            let arguments_row = action_row(
+                &gettext("Arguments"),
+                Some(&arguments_subtitle),
+                "document-edit-symbolic",
+                false,
+            );
+            self.add_rows(vec![
+                (title_row.upcast(), RowAction::Title),
+                (app_id_row.upcast(), RowAction::FlatpakAppId),
+                (installation_row.upcast(), RowAction::FlatpakInstallation),
+                (arguments_row.upcast(), RowAction::Arguments),
+            ]);
+            !title.trim().is_empty() && is_app_id(&app_id)
+        } else {
+            let program = imp.program.borrow().clone().unwrap_or_default();
+            let program_row = info_row(&gettext("Program"), &program);
+            self.add_rows(vec![
+                (title_row.upcast(), RowAction::Title),
+                (program_row.upcast(), RowAction::Info),
+            ]);
+            if self.route().windows() {
+                imp.proton.get_or_init(|| {
+                    ProtonChecks::new(&imp.proton_builds, FirstChoice::Default, None)
+                });
+                imp.proton_title.set_visible(true);
+                imp.proton_builds.set_visible(true);
+            }
+            !title.trim().is_empty()
+        };
+        imp.add_row.set_sensitive(ready);
         imp.add_list.set_visible(true);
-        if has_title {
+        if ready {
             imp.add_row.grab_focus();
         }
     }
@@ -478,6 +580,136 @@ impl PinduFullscreenAddGame {
         });
     }
 
+    /// Takes a picked installed Flatpak app, loading its exported icon off the main thread.
+    fn choose_flatpak(&self, app: InstalledFlatpak) {
+        let imp = self.imp();
+        imp.flatpak_app_id.replace(Some(app.app_id.clone()));
+        imp.flatpak_installation.set(Some(app.installation));
+        if !imp.title_typed.get() {
+            imp.title.replace(app.name);
+        }
+        imp.icon.replace(None);
+        if let Some(icon_path) = app.icon {
+            self.load_flatpak_icon(app.app_id, icon_path);
+        }
+        imp.flow.borrow_mut().choose_flatpak();
+        self.show_step();
+    }
+
+    /// Reads an installed Flatpak's exported icon off the main thread while that app ID
+    /// stays selected.
+    fn load_flatpak_icon(&self, app_id: String, icon_path: PathBuf) {
+        let dialog = self.downgrade();
+        glib::spawn_future_local(async move {
+            let icon = file_service::read_icon(icon_path).await;
+            if let Some(dialog) = dialog.upgrade()
+                && dialog.imp().flatpak_app_id.borrow().as_deref() == Some(app_id.as_str())
+            {
+                dialog.imp().icon.replace(icon);
+            }
+        });
+    }
+
+    /// Asks for a Flatpak app ID with the on-screen keyboard; `advance` moves on to the
+    /// last step once a valid app ID is entered.
+    fn ask_flatpak_id(&self, advance: bool) {
+        let Some(window) = self.window() else {
+            return;
+        };
+        let initial = self
+            .imp()
+            .flatpak_app_id
+            .borrow()
+            .clone()
+            .unwrap_or_default();
+        let dialog = self.downgrade();
+        window.ask_text(
+            &gettext("Flatpak App ID"),
+            &gettext("Enter the Flatpak app ID, such as org.example.Game."),
+            &initial,
+            move |text| {
+                let (Some(dialog), Some(text)) = (dialog.upgrade(), text) else {
+                    return;
+                };
+                let app_id = text.trim();
+                if !is_app_id(app_id) {
+                    dialog.toast(&gettext(
+                        "Enter a valid Flatpak app ID, such as org.example.Game",
+                    ));
+                    return;
+                }
+                let imp = dialog.imp();
+                let matched = imp
+                    .installed_flatpaks
+                    .borrow()
+                    .iter()
+                    .find(|app| app.app_id == app_id)
+                    .cloned();
+                imp.flatpak_app_id.replace(Some(app_id.to_owned()));
+                if advance {
+                    imp.flatpak_installation
+                        .set(matched.as_ref().map(|app| app.installation));
+                }
+                if !imp.title_typed.get() {
+                    let title = matched
+                        .as_ref()
+                        .map(|app| app.name.clone())
+                        .unwrap_or_else(|| desktop::flatpak_default_title(app_id));
+                    imp.title.replace(title);
+                }
+                imp.icon.replace(None);
+                if let Some(icon_path) = matched.and_then(|app| app.icon) {
+                    dialog.load_flatpak_icon(app_id.to_owned(), icon_path);
+                }
+                if advance {
+                    imp.flow.borrow_mut().choose_flatpak();
+                }
+                dialog.show_step();
+            },
+        );
+    }
+
+    /// Cycles the Flatpak installation between Automatic, User and System, keeping focus on
+    /// the Installation row so another A press cycles again.
+    fn cycle_flatpak_installation(&self) {
+        let imp = self.imp();
+        let next = match imp.flatpak_installation.get() {
+            None => Some(Installation::User),
+            Some(Installation::User) => Some(Installation::System),
+            Some(Installation::System) => None,
+        };
+        imp.flatpak_installation.set(next);
+        self.show_step();
+        if let Some(row) = imp.list.row_at_index(2) {
+            row.grab_focus();
+        }
+    }
+
+    /// Asks for launch arguments passed after the Flatpak app ID with the on-screen keyboard.
+    fn ask_arguments(&self) {
+        let Some(window) = self.window() else {
+            return;
+        };
+        let initial = self.imp().arguments.borrow().clone();
+        let dialog = self.downgrade();
+        window.ask_text(
+            &gettext("Arguments"),
+            &gettext("Optional arguments passed after the Flatpak app ID, such as --play."),
+            &initial,
+            move |text| {
+                let (Some(dialog), Some(text)) = (dialog.upgrade(), text) else {
+                    return;
+                };
+                if let Err(error) = manual::split_arguments(&text) {
+                    dialog.toast(&error);
+                    return;
+                }
+                dialog.imp().arguments.replace(text);
+                dialog.show_step();
+            },
+        );
+    }
+
     /// Asks for the title with the on-screen keyboard, starting from the one shown.
     fn ask_title(&self) {
         let Some(window) = self.window() else {
@@ -572,32 +804,57 @@ impl PinduFullscreenAddGame {
     /// Stores the game as the desktop's Add Game does, then closes.
     fn add(&self) {
         let imp = self.imp();
-        let (Some(folder), Some(program)) =
-            (imp.folder.borrow().clone(), imp.program.borrow().clone())
-        else {
-            return;
-        };
         let title = imp.title.borrow().trim().to_owned();
         if title.is_empty() {
             return;
         }
-        let windows = self.route().windows();
-        let form = ManualGame {
-            title: title.clone(),
-            folder,
-            executable: program,
-            arguments: String::new(),
-            working_dir: String::new(),
-            host: false,
-            windows: windows.then(|| WindowsOptions {
-                proton_version: imp.proton.get().and_then(|checks| checks.selected()),
-                prefix: imp.prefix.borrow().clone(),
-            }),
-        };
-        let icon = if windows {
-            imp.icon.borrow().clone()
+        let (form, icon) = if self.route() == Route::Flatpak {
+            let Some(app_id) = imp.flatpak_app_id.borrow().clone() else {
+                return;
+            };
+            if !is_app_id(&app_id) {
+                return;
+            }
+            let form = ManualGame {
+                title: title.clone(),
+                folder: PathBuf::new(),
+                executable: String::new(),
+                arguments: imp.arguments.borrow().clone(),
+                working_dir: String::new(),
+                host: false,
+                windows: None,
+                flatpak: Some(FlatpakOptions {
+                    app_id,
+                    installation: imp.flatpak_installation.get(),
+                }),
+            };
+            (form, imp.icon.borrow().clone())
         } else {
-            None
+            let (Some(folder), Some(program)) =
+                (imp.folder.borrow().clone(), imp.program.borrow().clone())
+            else {
+                return;
+            };
+            let windows = self.route().windows();
+            let form = ManualGame {
+                title: title.clone(),
+                folder,
+                executable: program,
+                arguments: String::new(),
+                working_dir: String::new(),
+                host: false,
+                windows: windows.then(|| WindowsOptions {
+                    proton_version: imp.proton.get().and_then(|checks| checks.selected()),
+                    prefix: imp.prefix.borrow().clone(),
+                }),
+                flatpak: None,
+            };
+            let icon = if windows {
+                imp.icon.borrow().clone()
+            } else {
+                None
+            };
+            (form, icon)
         };
         let defaults = proton_launch::defaults();
         self.set_sensitive(false);
@@ -676,6 +933,12 @@ fn route_rows() -> Vec<(gtk::Widget, RowAction)> {
             ),
             "system-software-install-symbolic",
         ),
+        (
+            Route::Flatpak,
+            gettext("Flatpak"),
+            gettext("An installed Flatpak app, with optional launch arguments"),
+            "package-x-generic-symbolic",
+        ),
     ]
     .into_iter()
     .map(|(route, title, subtitle, icon)| {
@@ -730,6 +993,57 @@ fn program_row(program: &Path, route: Route) -> (gtk::Widget, RowAction) {
         action_row(&name, None, icon, false).upcast(),
         RowAction::Program(name),
     )
+}
+
+/// An installed Flatpak app in the Flatpak picker, loading its exported icon when present.
+fn flatpak_row(app: InstalledFlatpak, duplicate: bool) -> (gtk::Widget, RowAction) {
+    let subtitle = if duplicate {
+        let install = match app.installation {
+            Installation::User => gettext("User"),
+            Installation::System => gettext("System"),
+        };
+        format!("{} · {install}", app.app_id)
+    } else {
+        app.app_id.clone()
+    };
+    let row = adw::ActionRow::builder()
+        .title(&app.name)
+        .subtitle(&subtitle)
+        .use_markup(false)
+        .activatable(true)
+        .build();
+    let image = gtk::Image::builder()
+        .icon_name("package-x-generic-symbolic")
+        .pixel_size(32)
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
+    row.add_prefix(&image);
+    row.add_suffix(
+        &gtk::Image::builder()
+            .icon_name("go-next-symbolic")
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    if let Some(icon_path) = app.icon.clone() {
+        let image = image.downgrade();
+        glib::spawn_future_local(async move {
+            if let Ok(texture) = textures::load(&icon_path).await
+                && let Some(image) = image.upgrade()
+            {
+                image.set_paintable(Some(&texture));
+            }
+        });
+    }
+    (row.upcast(), RowAction::Flatpak(app))
+}
+
+/// How the Flatpak installation choice reads on the last step.
+fn flatpak_installation_label(installation: Option<Installation>) -> String {
+    match installation {
+        None => gettext("Automatic"),
+        Some(Installation::User) => gettext("User"),
+        Some(Installation::System) => gettext("System"),
+    }
 }
 
 /// A row A activates, with an icon, and an arrow when it leads on to a list.

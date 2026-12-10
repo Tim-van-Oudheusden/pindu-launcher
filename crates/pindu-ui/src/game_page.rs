@@ -188,7 +188,7 @@ mod imp {
             let row = &self.arguments_row;
             if let Some(arguments) = parsed(row, manual::split_arguments) {
                 self.obj()
-                    .edit_launch(move |config| config.arguments = arguments);
+                    .edit_launch(move |config| manual::set_editable_arguments(config, arguments));
             }
         }
 
@@ -767,7 +767,7 @@ impl GamePage {
         imp.prefix_row.set_subtitle(&prefix.to_string_lossy());
         imp.prefix.replace(Some(prefix));
         imp.arguments_row
-            .set_text(&manual::join_arguments(&config.arguments));
+            .set_text(&manual::join_arguments(manual::editable_arguments(&config)));
         imp.environment_row
             .set_text(&launch::join_environment(&config.environment));
         imp.mangohud_row.set_active(config.mangohud);

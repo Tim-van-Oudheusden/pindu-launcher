@@ -1,7 +1,8 @@
 //! Add Game in fullscreen mode, step by step with a controller: what kind of game, then
 //! the game's folder in fullscreen mode's own picker ([`crate::file_picker`]) and its
-//! program, or a Windows installer to run first, then the title. This decides which step
-//! shows and where B goes back to; the folder, programs and title are the shell's.
+//! program, a Windows installer to run first, or an installed Flatpak app (or app ID),
+//! then the title and any launch options. This decides which step shows and where B goes
+//! back to; the folder, programs, Flatpak and title are the shell's.
 
 use std::path::{Path, PathBuf};
 
@@ -18,6 +19,8 @@ pub enum Route {
     /// A Windows game's installer, run through umu and Proton in a new prefix, then the
     /// program it installed.
     Installer,
+    /// A Flatpak app, run on the host through `flatpak run`, with optional arguments.
+    Flatpak,
 }
 
 impl Route {
@@ -25,14 +28,14 @@ impl Route {
     /// installer.
     pub fn accept(self) -> Accept {
         match self {
-            Self::Native | Self::Windows => Accept::Folders,
+            Self::Native | Self::Windows | Self::Flatpak => Accept::Folders,
             Self::Installer => Accept::WindowsPrograms,
         }
     }
 
     /// Whether the game runs through umu and Proton.
     pub fn windows(self) -> bool {
-        self != Self::Native
+        matches!(self, Self::Windows | Self::Installer)
     }
 }
 
@@ -49,6 +52,8 @@ pub enum Step {
     Installing,
     /// The programs found in the game's folder, to pick the game's from.
     Programs,
+    /// The installed Flatpak apps to pick from, or entering an app ID by hand.
+    Flatpaks,
     /// The title, and Add.
     Details,
 }
@@ -93,10 +98,13 @@ impl Flow {
         }
     }
 
-    /// The kind of game is chosen: on to the places.
+    /// The kind of game is chosen: on to the installed Flatpaks or the places.
     pub fn choose_route(&mut self, route: Route) {
         self.route = route;
-        self.steps.push(Step::Places);
+        self.steps.push(match route {
+            Route::Flatpak => Step::Flatpaks,
+            Route::Native | Route::Windows | Route::Installer => Step::Places,
+        });
     }
 
     /// Opens `folder`, a place or a subfolder of the one shown.
@@ -135,6 +143,11 @@ impl Flow {
 
     /// The game's program is picked: on to its title.
     pub fn choose_program(&mut self) {
+        self.steps.push(Step::Details);
+    }
+
+    /// The Flatpak app is picked or entered: on to its title and arguments.
+    pub fn choose_flatpak(&mut self) {
         self.steps.push(Step::Details);
     }
 
@@ -244,5 +257,22 @@ mod tests {
         flow.installer_failed();
         assert_eq!(flow.step(), &folder("/home/me/Games"));
         assert_eq!(flow.route(), Route::Installer);
+    }
+
+    #[test]
+    fn a_flatpak_game_picks_from_installed_flatpaks_straight_to_details() {
+        let mut flow = Flow::new();
+        flow.choose_route(Route::Flatpak);
+        assert_eq!(flow.route(), Route::Flatpak);
+        assert!(!Route::Flatpak.windows());
+        assert_eq!(Route::Flatpak.accept(), Accept::Folders);
+        assert_eq!(flow.step(), &Step::Flatpaks);
+        flow.choose_flatpak();
+        assert_eq!(flow.step(), &Step::Details);
+        assert!(flow.back());
+        assert_eq!(flow.step(), &Step::Flatpaks);
+        assert!(flow.back());
+        assert_eq!(flow.step(), &Step::Route);
+        assert!(!flow.back());
     }
 }

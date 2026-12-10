@@ -11,6 +11,8 @@ use std::path::{Path, PathBuf};
 
 use super::location::HostDirs;
 use super::{ImportedGame, Snapshot};
+use crate::add_store::Installation;
+use crate::get_games::is_app_id;
 use crate::model::{ArtLayout, LaunchConfig, LaunchKind, Platform, Source};
 
 /// Desktop IDs, Flatpak IDs and commands of the launchers we import directly. The Apps
@@ -63,6 +65,130 @@ fn share_dirs(dirs: &HostDirs) -> Vec<PathBuf> {
         dirs.system_flatpak.join("exports/share"),
         dirs.host_usr.join("share"),
     ]
+}
+
+/// An installed Flatpak app found in the user's or system's Flatpak exports, offered by
+/// Add Game so the user can pick one without typing its app ID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstalledFlatpak {
+    /// The Flatpak app ID, such as `org.example.Game`.
+    pub app_id: String,
+    /// The installation it was found in: user or system.
+    pub installation: Installation,
+    /// The app's display name from its desktop entry, or the last part of its app ID
+    /// when it has no desktop entry.
+    pub name: String,
+    /// Its icon file, if one is found.
+    pub icon: Option<PathBuf>,
+}
+
+/// The default title for a Flatpak app ID when no desktop entry names it: the last
+/// dot-separated part of `app_id`, or `app_id` itself when it has no dot.
+pub fn flatpak_default_title(app_id: &str) -> String {
+    let trimmed = app_id.trim();
+    trimmed
+        .rsplit('.')
+        .next()
+        .filter(|part| !part.is_empty())
+        .unwrap_or(trimmed)
+        .to_owned()
+}
+
+/// The Flatpak apps installed in the user's and system's Flatpak exports under `dirs`,
+/// sorted by name (then app ID, user before system). Our own app is skipped; non-game
+/// Flatpaks and command-line Flatpaks (found in `exports/bin`) are included so the user
+/// can add any installed Flatpak to the library by hand.
+pub fn installed_flatpaks(dirs: &HostDirs) -> Vec<InstalledFlatpak> {
+    let mut apps = Vec::new();
+    for (installation, exports) in [
+        (Installation::User, dirs.data_home.join("flatpak/exports")),
+        (Installation::System, dirs.system_flatpak.join("exports")),
+    ] {
+        apps.extend(installed_flatpaks_in(dirs, installation, &exports));
+    }
+    apps.sort_by_cached_key(|app| {
+        (
+            app.name.to_lowercase(),
+            app.app_id.clone(),
+            app.installation == Installation::System,
+        )
+    });
+    apps
+}
+
+/// The Flatpak apps in one installation's `exports` folder: its desktop entries first,
+/// deduplicated by app ID with the entry named for the app ID winning, then any app
+/// wrapper in `exports/bin` that had no visible desktop entry.
+fn installed_flatpaks_in(
+    dirs: &HostDirs,
+    installation: Installation,
+    exports: &Path,
+) -> Vec<InstalledFlatpak> {
+    let mut by_id: HashMap<String, (bool, InstalledFlatpak)> = HashMap::new();
+    let applications = exports.join("share/applications");
+    let mut files = Vec::new();
+    collect_desktop_files(&applications, &applications, &mut files);
+    files.sort();
+    for (desktop_id, path) in files {
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        let entry = parse_entry(&text);
+        let get = |key: &str| entry.get(key).map(String::as_str);
+        let is_true = |key: &str| get(key) == Some("true");
+        if get("Type") != Some("Application") || is_true("Hidden") || is_true("NoDisplay") {
+            continue;
+        }
+        let app_id = get("X-Flatpak").unwrap_or(&desktop_id);
+        if !is_app_id(app_id) || is_own(&desktop_id, Some(app_id)) {
+            continue;
+        }
+        let Some(name) = get("Name").map(str::trim).filter(|name| !name.is_empty()) else {
+            continue;
+        };
+        let exact = desktop_id == app_id;
+        if let Some((existing_exact, _)) = by_id.get(app_id)
+            && (*existing_exact || !exact)
+        {
+            continue;
+        }
+        let icon = get("Icon").and_then(|icon| icon_file(dirs, icon));
+        by_id.insert(
+            app_id.to_owned(),
+            (
+                exact,
+                InstalledFlatpak {
+                    app_id: app_id.to_owned(),
+                    installation,
+                    name: name.to_owned(),
+                    icon,
+                },
+            ),
+        );
+    }
+    if let Ok(entries) = std::fs::read_dir(exports.join("bin")) {
+        for entry in entries.flatten() {
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            if !is_app_id(&name) || is_own(&name, Some(&name)) || by_id.contains_key(&name) {
+                continue;
+            }
+            by_id.insert(
+                name.clone(),
+                (
+                    false,
+                    InstalledFlatpak {
+                        name: flatpak_default_title(&name),
+                        app_id: name,
+                        installation,
+                        icon: None,
+                    },
+                ),
+            );
+        }
+    }
+    by_id.into_values().map(|(_, app)| app).collect()
 }
 
 /// Imports the games among the host's desktop entries. Folders that are missing or

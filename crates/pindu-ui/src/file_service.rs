@@ -11,7 +11,9 @@ use pindu_core::art::{self, MAX_ART_BYTES, Refusal};
 use pindu_core::file_picker::{self, Accept, Entry, Place};
 use pindu_core::manual;
 use pindu_core::paths::document_portal_parts;
-use pindu_core::pe::{self, ExeInfo};
+use pindu_core::pe::{self, ExeInfo, Icon};
+use pindu_core::sources::desktop::{self, InstalledFlatpak};
+use pindu_core::sources::location::HostDirs;
 use soup::prelude::*;
 
 /// How much of a fetched image is read at a time.
@@ -181,6 +183,21 @@ pub async fn windows_program(path: PathBuf) -> ExeInfo {
     gio::spawn_blocking(move || pe::read_exe(&path))
         .await
         .unwrap_or_default()
+}
+
+/// The installed Flatpak apps found in the user's and system's Flatpak exports.
+pub async fn installed_flatpaks() -> Vec<InstalledFlatpak> {
+    gio::spawn_blocking(|| desktop::installed_flatpaks(&HostDirs::from_env()))
+        .await
+        .unwrap_or_default()
+}
+
+/// Reads an exported PNG or SVG icon file (such as an installed Flatpak's icon).
+pub async fn read_icon(path: PathBuf) -> Option<Icon> {
+    gio::spawn_blocking(move || manual::read_icon(&path))
+        .await
+        .ok()
+        .flatten()
 }
 
 /// The Windows programs in a prefix, to tell afterwards what an installer added.
