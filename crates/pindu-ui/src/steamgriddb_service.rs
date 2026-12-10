@@ -4,11 +4,13 @@
 
 use std::cell::Cell;
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::io::Read;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use gettextrs::gettext;
 use gtk::{gio, glib};
+use pindu_core::art::{self, MAX_ART_BYTES, Refusal};
 use pindu_core::art_cache::default_cache_dir;
 use pindu_core::manual;
 use pindu_core::model::{ArtLayout, Artwork, Game, GameId, Source};
@@ -21,7 +23,7 @@ use pindu_core::store::Store;
 use pindu_core::tasks::{Progress, TaskKind};
 use soup::prelude::*;
 
-use crate::file_service::PickedImage;
+use crate::file_service::{self, PickedImage};
 use crate::task_service::TaskService;
 
 /// Where the API key is filed in the keyring.
@@ -304,16 +306,18 @@ impl SteamGridDb {
         Ok(cache_file(url))
     }
 
-    /// An image to store as a game's art.
+    /// An image to store as a game's art, cache first. It passes the same checks as an
+    /// image from a web address ([`file_service::fetch_image`]): an answer that is not
+    /// an image, or is larger than [`MAX_ART_BYTES`], is an error and not art. A cached
+    /// file that fails them is fetched again.
     pub async fn image(&self, url: &str) -> Result<PickedImage, RequestError> {
-        let bytes = self.cached_get(url, false).await?;
-        let extension = url
-            .rsplit('.')
-            .next()
-            .filter(|ext| ext.len() <= 4 && ext.chars().all(char::is_alphanumeric))
-            .unwrap_or("png")
-            .to_lowercase();
-        Ok(PickedImage { bytes, extension })
+        let path = cache_file(url);
+        if let Some(picked) = read_cached_image(&path) {
+            return Ok(picked);
+        }
+        let picked = self.one_at_a_time(self.image_with_backoff(url)).await?;
+        write_cache(&path, url, &picked.bytes);
+        Ok(picked)
     }
 
     /// GETs `url` (with the API key when `api` is set), cache first.
@@ -322,25 +326,39 @@ impl SteamGridDb {
         if let Ok(bytes) = std::fs::read(&path) {
             return Ok(bytes);
         }
-        let bytes = self.get(url, api).await?;
-        if let Some(dir) = path.parent()
-            && std::fs::create_dir_all(dir).is_ok()
-            && let Err(error) = std::fs::write(&path, &bytes)
-        {
-            glib::g_debug!("pindu", "Could not cache {url}: {error}");
-        }
+        let bytes = self.one_at_a_time(self.get_with_backoff(url, api)).await?;
+        write_cache(&path, url, &bytes);
         Ok(bytes)
     }
 
-    /// One request at a time: waits for the slot, then retries rate-limited answers after
-    /// the delay the policy gives.
-    async fn get(&self, url: &str, api: bool) -> Result<Vec<u8>, RequestError> {
+    /// One request at a time: waits for the slot, then runs `request`, which retries
+    /// rate-limited answers after the delay the policy gives.
+    async fn one_at_a_time<T>(&self, request: impl Future<Output = T>) -> T {
         while self.busy.replace(true) {
             glib::timeout_future(std::time::Duration::from_millis(100)).await;
         }
-        let result = self.get_with_backoff(url, api).await;
+        let result = request.await;
         self.busy.set(false);
         result
+    }
+
+    /// Downloads the image at `url` through [`file_service::download_image`], retrying a
+    /// rate-limited answer.
+    async fn image_with_backoff(&self, url: &str) -> Result<PickedImage, RequestError> {
+        let mut attempt = 0;
+        loop {
+            let message = soup::Message::new("GET", url)
+                .map_err(|error| RequestError::Answer(error.to_string()))?;
+            let error = match file_service::download_image(&self.session, &message).await {
+                Ok(picked) => return Ok(picked),
+                Err(error) => error,
+            };
+            if let Some(error) = download_failure(message.status_code(), error) {
+                return Err(error);
+            }
+            wait_out(&message, attempt).await?;
+            attempt += 1;
+        }
     }
 
     async fn get_with_backoff(&self, url: &str, api: bool) -> Result<Vec<u8>, RequestError> {
@@ -360,19 +378,77 @@ impl SteamGridDb {
             match message.status_code() {
                 200 => return Ok(bytes.to_vec()),
                 429 => {
-                    let retry_after = message
-                        .response_headers()
-                        .and_then(|headers| headers.one("Retry-After"))
-                        .and_then(|value| value.trim().parse().ok());
-                    let Some(delay) = retry_delay(attempt, retry_after) else {
-                        return Err(RequestError::Busy);
-                    };
-                    glib::timeout_future(delay).await;
+                    wait_out(&message, attempt).await?;
                     attempt += 1;
                 }
                 status => return Err(RequestError::Status(status as u16)),
             }
         }
+    }
+}
+
+/// Waits out a rate-limited answer for the delay the policy gives, or says SteamGridDB is
+/// still busy after the last attempt.
+async fn wait_out(message: &soup::Message, attempt: u32) -> Result<(), RequestError> {
+    let retry_after = message
+        .response_headers()
+        .and_then(|headers| headers.one("Retry-After"))
+        .and_then(|value| value.trim().parse().ok());
+    let delay = retry_delay(attempt, retry_after).ok_or(RequestError::Busy)?;
+    glib::timeout_future(delay).await;
+    Ok(())
+}
+
+/// What a failed image download means, from the `status` its answer gave and the
+/// download's `error`; `None` for a rate-limited answer to try again. A 200 answer that
+/// fails the art checks (not an image, too large) is a [`RequestError::Answer`] with the
+/// refusal's text; status 0 means no answer came.
+fn download_failure(status: u32, error: String) -> Option<RequestError> {
+    // libsoup's status enum has no name for 429.
+    match status {
+        0 => Some(RequestError::Unreachable(error)),
+        200 => Some(RequestError::Answer(error)),
+        429 => None,
+        status => Some(RequestError::Status(status as u16)),
+    }
+}
+
+/// A cached image as art, when it still passes the art checks; `None` makes it a cache
+/// miss. At most one byte more than [`MAX_ART_BYTES`] is read, and the content type is
+/// guessed from the bytes, since the cache keeps no headers.
+fn read_cached_image(path: &Path) -> Option<PickedImage> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .ok()?
+        .take(MAX_ART_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    let (content_type, _) = gio::content_type_guess(None::<&Path>, bytes.as_slice());
+    cached_image(bytes, &content_type)
+        .inspect_err(|refusal| {
+            glib::g_debug!("pindu", "Not using cached {}: {refusal}", path.display());
+        })
+        .ok()
+}
+
+/// Cached image bytes as art, judged by the same rule as a web answer
+/// ([`art::accept_answer`]): `content_type` must be an image the launcher stores and the
+/// bytes at most [`MAX_ART_BYTES`].
+fn cached_image(bytes: Vec<u8>, content_type: &str) -> Result<PickedImage, Refusal> {
+    let extension = art::accept_answer(200, content_type, Some(bytes.len() as u64))?;
+    Ok(PickedImage {
+        bytes,
+        extension: extension.to_owned(),
+    })
+}
+
+/// Writes a fetched answer to the cache at `path`; a failure only costs a later fetch.
+fn write_cache(path: &Path, url: &str, bytes: &[u8]) {
+    if let Some(dir) = path.parent()
+        && std::fs::create_dir_all(dir).is_ok()
+        && let Err(error) = std::fs::write(path, bytes)
+    {
+        glib::g_debug!("pindu", "Could not cache {url}: {error}");
     }
 }
 
@@ -382,4 +458,60 @@ fn cache_file(url: &str) -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_default();
     steamgriddb::cache_path(&cache_home, url)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cached_image_is_art_under_its_content_types_extension() {
+        let picked = cached_image(vec![0; 16], "image/jpeg").expect("a cached JPEG is art");
+        assert_eq!(picked.extension, "jpg");
+        assert_eq!(picked.bytes, vec![0; 16]);
+    }
+
+    #[test]
+    fn a_cached_file_over_the_art_cap_is_refused() {
+        assert_eq!(
+            cached_image(vec![0; MAX_ART_BYTES + 1], "image/png").err(),
+            Some(Refusal::TooLarge)
+        );
+        assert!(cached_image(vec![0; MAX_ART_BYTES], "image/png").is_ok());
+    }
+
+    #[test]
+    fn a_cached_file_that_is_not_an_image_is_refused() {
+        assert_eq!(
+            cached_image(b"<html></html>".to_vec(), "text/html").err(),
+            Some(Refusal::NotAnImage("text/html".into()))
+        );
+    }
+
+    #[test]
+    fn an_image_answer_refused_as_art_is_an_answer_error_not_stored_art() {
+        for refusal in [Refusal::TooLarge, Refusal::NotAnImage("text/html".into())] {
+            let error = download_failure(200, refusal.to_string());
+            assert_eq!(error, Some(RequestError::Answer(refusal.to_string())));
+            // An answer error skips the game's image; the run goes on.
+            assert_eq!(on_failure(&error.unwrap()), OnFailure::SkipGame);
+        }
+    }
+
+    #[test]
+    fn a_failed_image_download_keeps_its_status_and_retries_rate_limits() {
+        assert_eq!(download_failure(429, "busy".into()), None);
+        assert_eq!(
+            download_failure(404, "the server answered 404".into()),
+            Some(RequestError::Status(404))
+        );
+        assert_eq!(
+            download_failure(401, "the server answered 401".into()),
+            Some(RequestError::Status(401))
+        );
+        assert_eq!(
+            download_failure(0, "no route".into()),
+            Some(RequestError::Unreachable("no route".into()))
+        );
+    }
 }
