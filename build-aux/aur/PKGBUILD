@@ -7,7 +7,7 @@
 # with `makepkg --printsrcinfo > .SRCINFO`.
 
 pkgname=pindu-launcher
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='Every PC game on your computer in one GNOME library'
 arch=(x86_64 aarch64)
@@ -66,7 +66,7 @@ optdepends=(
   'umu-launcher: run Windows games'
 )
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.xz")
-sha256sums=('e958531f5646537ceb34e18c90b18b61b95ec13968c93db76171a1cc035e0e0a')
+sha256sums=('3f33a70b0da741f2c64ed7eb5b2ef8b1592e5d4838181ae768ea9bc26011eec4')
 
 build() {
   # -Dgamescope-session: the gamescope-session-plus client and its login entry

@@ -37,11 +37,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pindu-launcher";
-  version = "0.6.0";
+  version = "0.7.0";
 
   src = fetchurl {
     url = "https://github.com/Tim-van-Oudheusden/pindu-launcher/releases/download/v${finalAttrs.version}/pindu-launcher-${finalAttrs.version}.tar.xz";
-    hash = "sha256-6VhTH1ZGU3zrNOGMkLGLYblewTloyT23YXGhzANeDgo=";
+    hash = "sha256-PzOnCw2nQfLGTtfrWy74sVkuXUg4GBrnaOqbwmAR7sQ=";
   };
 
   nativeBuildInputs = [
